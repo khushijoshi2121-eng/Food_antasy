@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>The Royal Grocer | Food Fantasy</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom fonts from your other pages -->
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet" />
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* CSS Variables based on your existing theme */
+        :root {
+            --cream: #F8EFE6;
+            --brown: #4A3B31;
+            --dark-brown: #2f1f15;
+            --shadow: rgba(74, 59, 49, 0.1);
+            --pink: #f1d0c3;
+            --mint: #d5ede1;
+            --navbar: #4A3B31;
+            --accent: #c9aa8e;
+            --heart-fill: #dfb8b1;
+            --text: #4A3B31;
+        }
+
+        /* Base styling for a cohesive royal theme */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, var(--mint), var(--pink));
+            color: var(--brown);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .section-title {
+            font-family: 'Sacramento', cursive;
+            font-size: 3.5rem; /* Large and regal */
+            text-align: center;
+            margin: 50px 0 30px;
+            color: var(--brown);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            letter-spacing: 2px;
+        }
+        
+        .product-card-container {
+            background-color: var(--cream);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .product-card-container:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-card-container img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 18px 18px 0 0;
+            transition: transform 0.3s ease;
+        }
+
+        .product-card-container:hover img {
+            transform: scale(1.05);
+        }
+
+        .add-to-cart-btn {
+            background: linear-gradient(to right, var(--mint), var(--pink));
+            color: var(--brown);
+            border: 2px solid var(--accent);
+            padding: 12px 24px;
+            font-family: 'Quicksand', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 1rem auto;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            display: block; 
+            width: 85%; 
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart-btn:hover {
+            background: linear-gradient(to right, var(--pink), var(--mint));
+            transform: scale(1.03);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .search-container {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Modal specific styling */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+            padding-top: 60px;
+        }
+
+        .modal-content {
+            background-color: var(--cream);
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            border: 2px solid var(--accent);
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .close-btn {
+            color: var(--brown);
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: var(--pink);
+            text-decoration: none;
+        }
+
+        .location-list {
+            max-height: 250px;
+            overflow-y: auto;
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #fff;
+            border-radius: 10px;
+            border: 1px solid var(--accent);
+        }
+
+        .location-list div {
+            padding: 10px;
+            border-bottom: 1px solid var(--pink);
+            cursor: pointer;
+            transition: background-color 0.2s ease;
+        }
+
+        .location-list div:hover {
+            background-color: var(--mint);
+        }
+
+        .location-list div:last-child {
+            border-bottom: none;
+        }
+
+    </style>
+</head>
+<body class="flex flex-col items-center">
+
+    <!-- Header Section -->
+    <header class="w-full bg-[rgba(248,239,230,0.55)] backdrop-blur-md p-6 sticky top-0 z-50 flex items-center justify-between shadow-lg">
+        <!-- Left Corner: Website Name (Updated to Food Fantasy) -->
+        <h1 class="font-sacramento text-4xl font-bold text-brown">Food Fantasy</h1>
+        
+        <!-- Right Corner: Navigation (Updated) -->
+        <div class="flex items-center space-x-4">
+            <!-- Location Button -->
+            <button id="location-button" class="bg-brown text-cream font-semibold py-2 px-4 rounded-full transition-colors duration-200 hover:bg-dark-brown">
+                <i class="fa-solid fa-location-dot"></i> Set Location
+            </button>
+            <!-- Home Page Link -->
+            <a href="finalhome.html" class="text-brown hover:text-accent font-semibold text-lg transition-colors duration-200">
+                <i class="fa-solid fa-house"></i> Home
+            </a>
+            <!-- Cart Link -->
+            <a href="finalbill.html" id="cart-link" class="text-brown hover:text-accent font-semibold text-lg transition-colors duration-200 relative">
+                <i class="fa-solid fa-cart-shopping"></i> Cart
+                <span id="cart-counter" class="absolute top-0 right-0 -mt-1 -mr-1 w-4 h-4 rounded-full bg-red-500 text-white text-xs flex items-center justify-center">0</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="container mx-auto p-4 md:p-8">
+
+        <!-- Search Bar Section in the middle of the main content -->
+        <section class="flex justify-center my-8 search-container">
+            <div class="relative w-full max-w-2xl">
+                <input type="text" id="search-input" placeholder="Search for your royal provisions..." class="w-full py-4 px-6 pr-12 rounded-full border-2 border-accent focus:outline-none focus:border-pink text-brown shadow-md transition-all duration-300 bg-cream">
+                <button id="search-button" class="absolute right-4 top-1/2 -translate-y-1/2 text-accent hover:text-brown transition-colors duration-200">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Location Message Box -->
+        <div id="location-message" class="hidden my-4 p-4 rounded-lg border text-center bg-mint border-pink text-brown transition-opacity duration-300">
+            <!-- This message will be updated by JavaScript -->
+        </div>
+
+        <!-- Dynamic Product Listing Section -->
+        <section id="product-list" class="my-12">
+            <h2 class="section-title">A Curated Collection</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8" id="product-grid">
+                <!-- Products will be dynamically generated here by JavaScript -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="w-full bg-cream text-center p-6 mt-auto">
+        <p class="text-brown">&copy; 2024 The Royal Grocer. All rights reserved.</p>
+    </footer>
+
+    <!-- Location Modal -->
+    <div id="location-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3 class="text-2xl font-bold text-brown mb-4 text-center" id="modal-title">Select Your State</h3>
+            <p class="text-gray-600 text-center mb-4" id="modal-subtitle">Please select your state from the list.</p>
+
+            <div class="location-list" id="location-list-container">
+                <!-- States, villages, and manual input will be populated by JavaScript -->
+            </div>
+            
+            <div id="manual-input-section" class="hidden mt-6">
+                <label for="area-name" class="block text-sm font-medium text-brown mb-2">Enter your Area Name:</label>
+                <input type="text" id="area-name" placeholder="E.g., Sector 15" class="w-full p-3 rounded-lg border-2 border-accent focus:outline-none focus:border-pink">
+            </div>
+
+            <button id="confirm-location-btn" class="add-to-cart-btn mt-6">Confirm Location</button>
+        </div>
+    </div>
+
+    <!-- Quantity Modal -->
+    <div id="quantity-modal" class="modal">
+        <div class="modal-content text-center">
+            <span class="close-btn" id="close-quantity-modal">&times;</span>
+            <h3 class="text-2xl font-bold text-brown mb-2" id="modal-product-title"></h3>
+            <p class="text-gray-600 mb-4">Please select the quantity.</p>
+
+            <div class="flex items-center justify-center space-x-4 mb-6">
+                <button id="quantity-minus" class="bg-gray-200 text-brown text-xl font-bold rounded-full w-10 h-10 transition-colors hover:bg-gray-300">-</button>
+                <input type="number" id="quantity-input" value="1" min="1" class="w-20 text-center p-2 rounded-lg border-2 border-accent focus:outline-none">
+                <button id="quantity-plus" class="bg-gray-200 text-brown text-xl font-bold rounded-full w-10 h-10 transition-colors hover:bg-gray-300">+</button>
+            </div>
+            
+            <p class="text-xl font-semibold text-brown">Total Price: <span id="total-price-display" class="font-bold text-accent">₹0</span></p>
+
+            <button id="confirm-add-to-cart" class="add-to-cart-btn mt-6">Add to Cart</button>
+        </div>
+    </div>
+    
+    <!-- JavaScript to manage products and interactions -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let userLocation = localStorage.getItem('userLocation') || null;
+            let currentSelection = null;
+            let currentStep = 'state';
+            let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            let currentProduct = null;
+
+            // Location data
+            const locations = {
+                "Andhra Pradesh": ["Visakhapatnam","Vijayawada","Guntur","Nellore","Kurnool","Rajahmundry","Tirupati","Kakinada","Kadapa","Anantapur","Ongole","Eluru","Vizianagaram","Machilipatnam","Adoni","Proddatur","Nandyal","Madanapalle","Tenali","Chittoor","Hindupur","Srikakulam","Bhimavaram","Tadepalligudem","Tuni","Gudivada","Kadiri","Tadipatri","Chilakaluripet","Guntakal","Dharmavaram","Kavali","Macherla","Mandapeta","Markapur","Srikalahasti","Rajampet","Palakollu","Narasaraopet","Chirala","Ponnur","Gudur","Palasa-Kasibugga"],
+                "Arunachal Pradesh": ["Itanagar","Naharlagun","Pasighat","Roing","Tawang","Ziro","Bomdila","Yingkiong","Daporijo","Seppa","Khonsa","Namsai","Changlang","Jairampur","Anini","Along","Basar","Hawai","Hayuliang","Kanubari","Longding","Lumla","Miao","Nirjuli","Pangin","Pipu","Sagalee","Tali","Taliha","Tuting","Vijoynagar","Dirang","Mechuka","Doimukh","Koloriang","Pangin","Kibithu","Balemu","Kharsang","Nampong","Sangram"],
+                "Assam": ["Guwahati","Silchar","Dibrugarh","Jorhat","Nagaon","Tinsukia","Tezpur","Sivasagar","Bongaigaon","Karimganj","Diphu","Goalpara","Dhubri","North Lakhimpur","Barpeta","Hailakandi","Mangaldoi","Nalbari","Hojai","Lanka","Morigaon","Kokrajhar","Golakganj","Abhayapuri","Rangia","Bijni","Dhemaji","Mariani","Sonari","Nazira","Margherita","Digboi","Duliajan","Chaparmukh","Sarupathar","Jorhat Town","Dergaon","Bilasipara","Pathsala","Gohpur"],
+                "Bihar": ["Patna","Gaya","Bhagalpur","Muzaffarpur","Darbhanga","Arrah","Begusarai","Bihar Sharif","Bettiah","Motihari","Siwan","Kishanganj","Purnia","Samastipur","Buxar","Sasaram","Munger","Katihar","Chapra","Hajipur","Aurangabad","Sitamarhi","Saharsa","Jamui","Lakhisarai","Madhepura","Sheikhpura","Khagaria","Arwal","Jehanabad","Nawada","Bhabua","Bagaha","Forbesganj","Motipur","Narkatiaganj","Rosera","Raxaul","Sheohar","Dehri"],
+                "Chhattisgarh": ["Raipur","Bhilai","Bilaspur","Korba","Durg","Rajnandgaon","Jagdalpur","Ambikapur","Dhamtari","Mahasamund","Kanker","Raigarh","Kawardha","Janjgir","Baloda Bazar","Dongargarh","Chirmiri","Manendragarh","Kondagaon","Bemetara","Balod","Sukma","Bijapur","Narayanpur","Gariaband","Patthalgaon","Baikunthpur","Pithora","Saraipali","Khairagarh","Pandariya","Lormi","Takhatpur","Pathalgaon","Jashpur","Surajpur","Bhanupratappur","Antagarh","Ahiwara","Charoda"],
+                "Goa": ["Panaji","Margao","Vasco da Gama","Mapusa","Ponda","Bicholim","Curchorem","Sanguem","Quepem","Canacona","Pernem","Valpoi","Cuncolim","Cortalim","Aldona","Sanquelim","Verna","Navelim","Assagao","Colva","Candolim","Benaulim","Siolim","Saligao","Calangute","Chapora","Majorda","Betalbatim","Varca","Anjuna","Arpora","Morjim","Ashwem","Mandrem","Caranzalem","Curtorim","Loutolim","Raia","Chinchinim","Nuvem","Betim"],
+                "Gujarat": ["Ahmedabad","Surat","Vadodara","Rajkot","Bhavnagar","Jamnagar","Junagadh","Gandhinagar","Anand","Nadiad","Morbi","Surendranagar","Bharuch","Vapi","Navsari","Palanpur","Godhra","Porbandar","Veraval","Amreli","Mehsana","Patan","Dahod","Himatnagar","Valsad","Botad","Kalol","Kapadvanj","Kheda","Mundra","Una","Wadhwan","Mandvi","Dholka","Halol","Bhuj","Anjar","Kadi","Khambhat","Deesa","Modasa"],
+                "Haryana": ["Faridabad","Gurugram","Panipat","Ambala","Yamunanagar","Rohtak","Hisar","Karnal","Sonipat","Sirsa","Bahadurgarh","Jind","Thanesar","Kaithal","Rewari","Palwal","Fatehabad","Bhiwani","Charkhi Dadri","Narnaul","Tohana","Pehowa","Ratia","Shahbad","Narwana","Samalkha","Pinjore","Kalka","Ellenabad","Kosli","Jhajjar","Hansi","Meham","Gohana","Pundri","Ladwa","Radaur","Barwala","Safidon","Assandh"],
+                "Himachal Pradesh": ["Shimla","Dharamshala","Mandi","Solan","Bilaspur","Chamba","Hamirpur","Kullu","Una","Nahan","Sundarnagar","Palampur","Paonta Sahib","Baddi","Manali","Kangra","Dalhousie","Karsog","Jawalamukhi","Nadaun","Jogindernagar","Nagrota Bagwan","Rohru","Rampur Bushahr","Arki","Parwanoo","Chuari Khas","Keylong","Bhuntar","Reckong Peo","Nurpur","Chopal","Theog","Kotkhai","Ghumarwin","Salooni","Shillai","Rajgarh","Banjar","Chintpurni"],
+                "Jharkhand": ["Ranchi","Jamshedpur","Dhanbad","Bokaro Steel City","Hazaribagh","Giridih","Deoghar","Phusro","Ramgarh","Medininagar","Chirkunda","Jhumri Telaiya","Gumla","Simdega","Chaibasa","Lohardaga","Sahibganj","Pakur","Jasidih","Madhupur","Chatra","Latehar","Barwadih","Khunti","Bundu","Mushabani","Ghatshila","Chakulia","Patratu","Tenu Dam-cum-Kathhara","Rajmahal","Mandar","Saraikela","Rajdhanwar","Mango","Seraikela Kharsawan","Daltonganj","Hussainabad","Koderma","Garhwa"],
+                "Karnataka": ["Bengaluru","Mysuru","Hubballi","Mangaluru","Belagavi","Davanagere","Ballari","Kalaburagi","Tumakuru","Shivamogga","Vijayapura","Raichur","Bidar","Hassan","Chitradurga","Udupi","Kolar","Bagalkot","Hospet","Chikkamagaluru","Karwar","Gokak","Ranebennuru","Ramanagara","Gadag","Channapatna","Bhadravati","Sirsi","Mandya","Chikballapur","Haveri","Koppal","Yadgir","Madikeri","Basavakalyan","Sedam","Nanjangud","Sira","Puttur","Sakleshpur"],
+                "Kerala": ["Thiruvananthapuram","Kochi","Kozhikode","Kollam","Thrissur","Kannur","Alappuzha","Palakkad","Malappuram","Vadakara","Thalassery","Kottayam","Ponnani","Kanhangad","Tirur","Cherthala","Kayamkulam","Perinthalmanna","Manjeri","Ottapalam","Mavelikkara","Neyyattinkara","Chalakudy","Guruvayur","Payyanur","Adoor","Pathanamthitta","Kodungallur","Koyilandy","Nileshwar","Shoranur","Piravom","Kothamangalam","Kunnamkulam","Chengannur","Irinjalakuda","Attingal","Kattappana","Sultan Bathery","Kalpetta"],
+                "Madhya Pradesh": ["Indore","Bhopal","Jabalpur","Gwalior","Ujjain","Sagar","Dewas","Satna","Ratlam","Rewa","Katni","Singrauli","Burhanpur","Khandwa","Bhind","Chhindwara","Shivpuri","Sehore","Hoshangabad","Itarsi","Seoni","Vidisha","Mandsaur","Neemuch","Morena","Betul","Chhatarpur","Damoh","Panna","Khargone","Barwani","Shajapur","Raisen","Sidhi","Umaria","Balaghat","Mandla","Sheopur","Anuppur","Ashoknagar","Narsinghpur"],
+                "Maharashtra": ["Mumbai","Pune","Nagpur","Nashik","Aurangabad","Solapur","Amravati","Malegaon","Kolhapur","Akola","Latur","Dhule","Ichalkaranji","Jalgaon","Panvel","Satara","Beed","Parbhani","Wardha","Sangli","Nanded","Chandrapur","Gondia","Yavatmal","Bhandara","Osmanabad","Ratnagiri","Alibag","Karad","Baramati","Ahmednagar","Junnar","Malkapur","Washim","Hingoli","Khamgaon","Bhadravati","Udgir","Bhusawal","Nagothane","Shirdi"],
+                "Manipur": ["Imphal","Thoubal","Bishnupur","Kakching","Churachandpur","Lilong","Mayang Imphal","Wangjing","Moirang","Nambol","Lamka","Yairipok","Kakching Khunou","Moreh","Jiribam","Ukhrul","Senapati","Tamenglong","Kangpokpi","Chandel","Andro","Kumbi","Oinam","Sekmai","Sugnu","Samurou","Wangoi","Thongkhong Laxmi Bazar","Wabagai","Leimakhong","Saitu Gamphazol","Khurai","Khangabok","Wangkhei","Porompat","Ningthoukhong","Keirao Bitra","Tengnoupal","Kwakta","Kakching Khunjao"],
+                "Meghalaya": ["Shillong","Tura","Nongstoin","Jowai","Baghmara","Williamnagar","Resubelpara","Mairang","Nongpoh","Mawkyrwat","Cherrapunjee","Mendipathar","Smit","Ranikor","Nongalbibra","Umsning","Pynursla","Sohra","Khliehriat","Amlarem","Sohiong","Laskein","Mawkynrew","Mawphlang","Mawlai","Umsawnongbri","Mawpat","Nongmensong","Laitumkhrah","Lumparing","Pynthorumkhrah","Rynjah","Madanriting","Pohkseh","Umpling","Demthring","Nongthymmai","Mawlai Mawroh","Mawlai Nongkwar","Mawlai Umshing"],
+                "Mizoram": ["Aizawl","Lunglei","Champhai","Serchhip","Kolasib","Lawngtlai","Saiha","Mamit","North Vanlaiphai","Bairabi","Zawlnuam","Khawzawl","Saitual","Hnahthial","Thingsulthliah","Thenzawl","Darlawn","Sairang","Phullen","Bilkhawthlir","Reiek","Tlabung","Khawhai","Ngopa","Biate","Keitum","Bungtlang","West Phaileng","East Lungdar","Sialsuk","Zokhawthar","Hmuifang","N.Vanlaiphai","Sangau","Tuipang","S.Vanlaiphai","Phuldungsei","Mualthuam","Aibawk"],
+                "Nagaland": ["Kohima","Dimapur","Mokokchung","Tuensang","Wokha","Zunheboto","Mon","Phek","Kiphire","Longleng","Chumukedima","Medziphema","Tseminyu","Pfutsero","Noklak","Aghunato","Bhandari","Changtongya","Chozuba","Jalukie","Mangkolemba","Meluri","Noksen","Satakha","Shamator","Tamlu","Tuli","Wokha Village","Zunheboto Village","Akuluto","Alichen","Chiephobozou","Chizami","Nihokhu","Seyochung","Tizit","Tseminyu HQ","Wokha New","Zhadima","Chümoukedima Village"],
+                "Odisha": ["Bhubaneswar","Cuttack","Rourkela","Berhampur","Sambalpur","Puri","Balasore","Bhadrak","Baripada","Jharsuguda","Bargarh","Jeypore","Kendujhar","Rayagada","Phulbani","Parlakhemundi","Nabarangpur","Malkangiri","Kendrapara","Jagatsinghpur","Dhenkanal","Angul","Sundargarh","Titlagarh","Balangir","Kalahandi","Nuapada","Deogarh","Boudh","Subarnapur","Khordha","Ganjam","Koraput","Mayurbhanj","Rairangpur","Athagarh","Aska","Bhawanipatna","Padampur","Hinjili"],
+                "Punjab": ["Amritsar","Ludhiana","Jalandhar","Patiala","Bathinda","Mohali","Hoshiarpur","Moga","Pathankot","Kapurthala","Phagwara","Firozpur","Sangrur","Barnala","Malerkotla","Rajpura","Batala","Khanna","Muktsar","Faridkot","Gurdaspur","Nabha","Sunam","Zirakpur","Rupnagar","Samana","Tarn Taran","Gobindgarh","Morinda","Longowal","Payal","Sirhind","Bassi Pathana","Kharar","Dhuri","Balachaur","Jagraon","Shahkot","Dasuya","Bagha Purana"],
+                "Rajasthan": ["Jaipur","Jodhpur","Udaipur","Kota","Ajmer","Bikaner","Alwar","Bhilwara","Sikar","Pali","Tonk","Chittorgarh","Barmer","Jhunjhunu","Bharatpur","Nagaur","Hanumangarh","Sawai Madhopur","Sri Ganganagar","Dausa","Bundi","Kishangarh","Makrana","Beawar","Jaisalmer","Churu","Sujangarh","Phalodi","Neem Ka Thana","Didwana","Pratapgarh","Abu Road","Ratangarh","Nokha","Rajsamand","Sadri","Sirohi","Dungarpur","Banswara","Salumbar"],
+                "Sikkim": ["Gangtok","Namchi","Mangan","Gyalshing","Rangpo","Jorethang","Singtam","Pakyong","Ravangla","Soreng","Chungthang","Rhenock","Majitar","Dentam","Yuksom","Nayabazar","Lachung","Lachen","Melli","Tadong","Singtam Bazar","Lower Burtuk","Tathangchen","Upper Tadong","Samdong","Rongli","Zema","Phodong","Sirwani","Lingdong","Yangang","Temi","Kewzing","Tsomgo","Nathula","Singtik","Bokhim","Gyalzing","Sakyong","Hee Bermiok"],
+                "Tamil Nadu": ["Chennai","Coimbatore","Madurai","Tiruchirappalli","Salem","Tirunelveli","Erode","Vellore","Thoothukudi","Dindigul","Thanjavur","Ranipet","Sivakasi","Karur","Udhagamandalam","Hosur","Nagercoil","Kanchipuram","Kumbakonam","Nagapattinam","Pudukkottai","Cuddalore","Tiruvannamalai","Namakkal","Ariyalur","Virudhunagar","Ramanathapuram","Perambalur","Krishnagiri","Tirupattur","Theni","Sankagiri","Tindivanam","Avadi","Ambattur","Pallavaram","Tambaram","Gudiyatham","Arakkonam","Panruti"],
+                "Telangana": ["Hyderabad","Warangal","Nizamabad","Karimnagar","Khammam","Mahbubnagar","Ramagundam","Nalgonda","Adilabad","Suryapet","Miryalaguda","Jagtial","Mancherial","Kamareddy","Siddipet","Zaheerabad","Vikarabad","Wanaparthy","Bhongir","Sangareddy","Medak","Jangaon","Nagarkurnool","Kothagudem","Palwancha","Gadwal","Bellampalle","Bhadrachalam","Nirmal","Tandur","Mahabubabad","Bodhan","Armur","Koratla","Sircilla","Metpally","Shadnagar","Narayanpet","Yellandu","Parkal"],
+                "Tripura": ["Agartala","Udaipur","Kailashahar","Dharmanagar","Belonia","Ambassa","Khowai","Teliamura","Sabroom","Sonamura","Bishalgarh","Ranirbazar","Mohanpur","Kamalpur","Santirbazar","Panisagar","Melaghar","Amarpur","Jirania","Kumarghat","Chailengta","Jampuijala","Rupaichari","Rajnagar","Manu","Boxanagar","Hrishyamukh","Bagafa","Kathalia","Damcherra","Killa","Gakulnagar","Chowmuhani","Lankamura","Noagaon","Dakshin Kalacherra"],
+                "Uttar Pradesh": ["Lucknow","Kanpur","Varanasi","Agra","Prayagraj","Meerut","Ghaziabad","Noida","Aligarh","Bareilly","Moradabad","Saharanpur","Gorakhpur","Jhansi","Firozabad","Muzaffarnagar","Mathura","Ayodhya","Faizabad","Budaun","Rampur","Shahjahanpur","Etawah","Sitapur","Raebareli","Farrukhabad","Hardoi","Mau","Azamgarh","Ballia","Mirzapur","Sultanpur","Amroha","Hapur","Bulandshahr","Barabanki","Gonda","Bahraich","Unnao","Lakhimpur Kheri"],
+                "Uttarakhand": ["Dehradun","Haridwar","Rishikesh","Roorkee","Haldwani","Kashipur","Rudrapur","Almora","Nainital","Pithoragarh","Tehri","Srinagar","Kotdwar","Champawat","Bageshwar","Mussoorie","Joshimath","Devprayag","Lansdowne","Dwarahat","Ranikhet","Pauri","Gopeshwar","Chakrata","Dharchula","Munsiari","Kichha","Manglaur","Jaspur","Bazpur","Kaladhungi","Chamba","Narendra Nagar","Barkot","Purola","Tharali","Karanprayag","Gairsain","Lohaghat","Didihat"],
+                "West Bengal": ["Kolkata","Asansol","Siliguri","Durgapur","Howrah","Bardhaman","Malda","Kharagpur","Jalpaiguri","Santipur","Balurghat","Raiganj","Haldia","Chandannagar","Krishnanagar","Bankura","Cooch Behar","Purulia","Medinipur","Alipurduar","Bongaon","Kalyani","Serampore","Bolpur","Nabadwip","Habra","Baranagar","Barrackpore","Basirhat","Dum Dum","Bhatpara","North Barrackpore","Rishra","Uttarpara","Konnagar","Titagarh","Uluberia","South Dum Dum","Panihati","Dankuni"]
+            };
+
+            // Sample data for various grocery items, with prices in INR
+            const products = [
+        
+                { category: 'Flours', name: 'Organic Whole Wheat Flour', price: 400, unit: 'kg', image: 'https://i.pinimg.com/736x/34/83/ee/3483ee3db49f6acc22a8354c96c7ccc7.jpg' },
+                { category: 'Flours', name: 'Almond Flour', price: 650, unit: '500g', image: 'https://i.pinimg.com/1200x/fd/11/42/fd1142f40a8eee585a2cb36b94569f3e.jpg' },
+                { category: 'Flours', name: 'Chickpea Flour', price: 250, unit: 'kg', image: 'https://i.pinimg.com/1200x/f2/98/55/f298556db61eb39a7d30c032f40bb652.jpg' },
+                { category: 'Flours', name: 'Gluten-Free Flour Blend', price: 580, unit: 'kg', image: 'https://i.pinimg.com/1200x/4e/d8/23/4ed823228cb2f8918a0f9ee79a406639.jpg' },
+                { category: 'Vegetables', name: 'Heirloom Tomatoes', price: 200, unit: 'kg', image: 'https://i.pinimg.com/1200x/87/55/a1/8755a1a1cc0ed727d2fe941803b8d93c.jpg' },
+                { category: 'Vegetables', name: 'Organic Spinach', price: 80, unit: 'bunch', image: 'https://i.pinimg.com/736x/cc/55/cf/cc55cf67a7cd51b3b18b6a0b8ac566c7.jpg' },
+                { category: 'Vegetables', name: 'Asparagus Spears', price: 150, unit: 'bundle', image: 'https://i.pinimg.com/736x/9f/30/30/9f303034729cf0073c7f66cd29af0b45.jpg' },
+                { category: 'Vegetables', name: 'Sweet Potatoes', price: 55, unit: 'kg', image: 'https://i.pinimg.com/736x/15/ae/8f/15ae8fee149434ba1079e11c79956dbe.jpg' },
+                { category: 'Vegetables', name: 'Avocados (Hass)', price: 120, unit: 'ea', image: 'https://i.pinimg.com/1200x/55/dc/59/55dc592b6ad17301099fde1dab2824fc.jpg' },
+                { category: 'Vegetables', name: 'Bell Peppers (Assorted)', price: 95, unit: 'pack', image: 'https://i.pinimg.com/1200x/9c/d0/3d/9cd03dbd647c306739085d1d588e5551.jpg' },
+                { category: 'Cheeses', name: 'Aged Cheddar', price: 700, unit: '200g', image: 'https://i.pinimg.com/1200x/e4/f7/8c/e4f78cf996ec4635022d894e4ddd4a36.jpg' },
+                { category: 'Cheeses', name: 'Imported Brie', price: 850, unit: '150g', image: 'https://i.pinimg.com/736x/d6/5b/19/d65b197a0435c8a2c1fff6a15b116951.jpg' },
+                { category: 'Cheeses', name: 'Fresh Mozzarella', price: 420, unit: 'ball', image: 'https://i.pinimg.com/736x/cd/31/40/cd31401d2edea7bc7c221b01b99374a6.jpg' },
+                { category: 'Cheeses', name: 'Goat Cheese Log', price: 380, unit: 'ea', image: 'https://i.pinimg.com/1200x/3a/6f/48/3a6f489d82124849152fd7b4d3942ca9.jpg' },
+                { category: 'Milks', name: 'Organic Whole Milk', price: 75, unit: 'quart', image: 'https://i.pinimg.com/1200x/3b/47/e1/3b47e1ac6367323b89c5c14cfb805c8b.jpg' },
+                { category: 'Milks', name: 'Almond Milk (Unsweetened)', price: 220, unit: 'quart', image: 'https://i.pinimg.com/1200x/b9/69/d9/b969d98d1a62a04d63bb6b1c098d8443.jpg' },
+                { category: 'Milks', name: 'Oat Milk (Barista)', price: 280, unit: 'quart', image: 'https://i.pinimg.com/1200x/a7/36/c9/a736c9cc5c67380cd042d3f7c10b5c9e.jpg' },
+                { category: 'Pulses & Grains', name: 'Red Lentils', price: 90, unit: 'kg', image: 'https://i.pinimg.com/1200x/30/25/e5/3025e570602601426edfd2be3db9e15f.jpg' },
+                { category: 'Pulses & Grains', name: 'Quinoa', price: 450, unit: '500g', image: 'https://i.pinimg.com/736x/1e/d8/e7/1ed8e7820fa73a04600eb442f714720b.jpg' },
+                { category: 'Pulses & Grains', name: 'Basmati Rice', price: 850, unit: '2kg', image: 'https://i.pinimg.com/1200x/df/5b/d8/df5bd83f1aa4c18ebf1722783f1cfec5.jpg' },
+                { category: 'Spices', name: 'Turmeric Powder', price: 60, unit: 'jar', image: 'https://i.pinimg.com/1200x/80/16/1e/80161eabb977916628dbf206c0942594.jpg' },
+                { category: 'Spices', name: 'Cardamom Pods', price: 120, unit: 'jar', image: 'https://i.pinimg.com/1200x/34/0e/07/340e07904449a6dada551e3c123d67dc.jpg' },
+                { category: 'Spices', name: 'Cinnamon Sticks', price: 85, unit: 'jar', image: 'https://i.pinimg.com/736x/8f/de/2c/8fde2ca5b006865b2de426c1291f3bc1.jpg' },
+                { category: 'Flours', name: 'Coconut Flour', price: 500, unit: '500g', image: 'https://i.pinimg.com/736x/68/73/7c/68737c7ba8a75f25b3346c110d0ca9d4.jpg' },
+{ category: 'Flours', name: 'Rye Flour', price: 320, unit: 'kg', image: 'https://i.pinimg.com/736x/3f/fc/38/3ffc381f541f6773563fafff83d0199e.jpg' },
+{ category: 'Flours', name: 'Rice Flour', price: 240, unit: 'kg', image: 'https://i.pinimg.com/1200x/7b/3f/0b/7b3f0b22b5e289f214fa80011c5d9e10.jpg' },
+{ category: 'Vegetables', name: 'Zucchini', price: 70, unit: 'kg', image: 'https://i.pinimg.com/736x/57/d6/74/57d67467e4773ae1f350af050bdc2320.jpg' },
+{ category: 'Vegetables', name: 'Cauliflower', price: 60, unit: 'kg', image: 'https://i.pinimg.com/736x/97/d6/81/97d681647da810ba0e7d1c535ee31db5.jpg' },
+{ category: 'Vegetables', name: 'Broccoli', price: 120, unit: 'kg', image: 'https://i.pinimg.com/736x/d7/1f/1f/d71f1fa426c26c1a946125c2d604ec1f.jpg' },
+{ category: 'Vegetables', name: 'Cabbage', price: 45, unit: 'kg', image: 'https://i.pinimg.com/736x/3b/0e/de/3b0edecbb41aff20a605706c6371c99e.jpg' },
+{ category: 'Vegetables', name: 'Mushrooms', price: 160, unit: '250g', image: 'https://i.pinimg.com/736x/0c/a7/e1/0ca7e1067d4a726f40e1cbfbeb2404f1.jpg' },
+{ category: 'Cheeses', name: 'Parmesan Cheese', price: 950, unit: '200g', image: 'https://i.pinimg.com/1200x/43/ea/0e/43ea0e6e459ea87df805e8b107b6e629.jpg' },
+{ category: 'Cheeses', name: 'Blue Cheese', price: 780, unit: '150g', image: 'https://i.pinimg.com/736x/ad/06/a2/ad06a29816920e7417e5c604c756c77e.jpg' },
+{ category: 'Cheeses', name: 'Ricotta', price: 420, unit: 'cup', image: 'https://i.pinimg.com/736x/89/c2/bf/89c2bfedc649cfedb29286de902f01a2.jpg' },
+{ category: 'Milks', name: 'Soy Milk', price: 210, unit: 'liter', image: 'https://i.pinimg.com/1200x/1c/d3/be/1cd3bee561b054bac0e2150ff315a2d2.jpg' },
+{ category: 'Milks', name: 'Coconut Milk', price: 160, unit: 'can', image: 'https://i.pinimg.com/736x/8f/d5/c9/8fd5c980b1d7b7a4d0c0668524cf5f04.jpg' },
+{ category: 'Milks', name: 'Cashew Milk', price: 260, unit: 'quart', image: 'https://i.pinimg.com/1200x/67/da/56/67da569f3ea737c59a7ce1de54d46b85.jpg' },
+{ category: 'Pulses & Grains', name: 'Black Beans', price: 95, unit: 'kg', image: 'https://i.pinimg.com/736x/1b/a0/7a/1ba07acccdfa8bc9a1bf103715283b8e.jpg' },
+{ category: 'Pulses & Grains', name: 'Brown Rice', price: 340, unit: '2kg', image: 'https://i.pinimg.com/736x/39/4d/42/394d42a03d84f58f9bd5bc230cce1276.jpg' },
+{ category: 'Pulses & Grains', name: 'Millet', price: 180, unit: 'kg', image: 'https://i.pinimg.com/1200x/c7/99/c6/c799c6e81e10ff96a5bff834fbfbc7ee.jpg' },
+{ category: 'Pulses & Grains', name: 'Barley', price: 200, unit: 'kg', image: 'https://i.pinimg.com/1200x/70/3b/75/703b75d3b3ad25a3c55dad675293e349.jpg' },
+{ category: 'Pulses & Grains', name: 'Chia Seeds', price: 520, unit: '500g', image: 'https://i.pinimg.com/1200x/f0/05/45/f00545d3a5e80095e1018c99b8a223d4.jpg' },
+{ category: 'Spices', name: 'Cloves', price: 150, unit: 'jar', image: 'https://i.pinimg.com/1200x/b5/c0/8b/b5c08b4d2a0d40c39d14adaacf474750.jpg' },
+{ category: 'Spices', name: 'Nutmeg', price: 130, unit: 'jar', image: 'https://i.pinimg.com/736x/87/b8/c8/87b8c8c4789e140a504ed5f69849e1f3.jpg' },
+{ category: 'Spices', name: 'Black Peppercorns', price: 200, unit: 'jar', image: 'https://i.pinimg.com/1200x/ef/a6/b0/efa6b02c27520637560af6a2bec16014.jpg' },
+{ category: 'Spices', name: 'Mustard Seeds', price: 80, unit: 'jar', image: 'https://i.pinimg.com/736x/d9/86/4b/d9864be5a17cc8538116921da7067e9f.jpg' },
+{ category: 'Fruits', name: 'Mangoes (Alphonso)', price: 300, unit: 'dozen', image: 'https://i.pinimg.com/1200x/39/87/b2/3987b2b550fbf375f2a9fe01542ad52b.jpg' },
+{ category: 'Fruits', name: 'Bananas', price: 60, unit: 'dozen', image: 'https://i.pinimg.com/1200x/87/37/fd/8737fd288ecf6ccd656595f726790bf2.jpg' },
+{ category: 'Fruits', name: 'Strawberries', price: 250, unit: 'box', image: 'https://i.pinimg.com/736x/1c/ac/37/1cac37c5520085aba52654b18beb225a.jpg' },
+{ category: 'Fruits', name: 'Pineapple', price: 90, unit: 'ea', image: 'https://i.pinimg.com/1200x/ff/70/9b/ff709bbc4d84971331aa44e5bb104bff.jpg' },
+{ category: 'Fruits', name: 'Pomegranate', price: 120, unit: 'kg', image: 'https://i.pinimg.com/736x/46/43/ec/4643ecd04331a494a85cb660112eac22.jpg' },
+{ category: 'Fruits', name: 'Kiwi', price: 180, unit: 'pack', image: 'https://i.pinimg.com/1200x/49/5c/24/495c241600ffc7cf3972c1f1dcd71a12.jpg' },
+{ category: 'Beverages', name: 'Green Tea Bags', price: 240, unit: 'box', image: 'https://i.pinimg.com/736x/7a/ef/63/7aef637fd212a105c619ba52d02f8b3b.jpg' },
+{ category: 'Beverages', name: 'Coffee', price: 150, unit: 'bottle', image: 'https://i.pinimg.com/736x/4e/0b/4f/4e0b4fefcb54560529401837a640c8c4.jpg' },
+{ category: 'Beverages', name: 'Sparkling Water', price: 80, unit: 'bottle', image: 'https://i.pinimg.com/736x/4c/40/d8/4c40d8f7e18a87ee01d02af474367e82.jpg' },
+{ category: 'Flours', name: 'Besan (Gram Flour)', price: 120, unit: 'kg', image: 'https://i.pinimg.com/736x/28/52/30/28523064cc5c397f6aa62488164f25d0.jpg' },
+{ category: 'Flours', name: 'Maida (Refined Flour)', price: 80, unit: 'kg', image: 'https://i.pinimg.com/736x/f1/ff/8a/f1ff8a6d703dbc0413abaa72fc2215ee.jpg' },
+{ category: 'Flours', name: 'Suji (Semolina)', price: 90, unit: 'kg', image: 'https://i.pinimg.com/736x/f8/33/96/f83396f8cb2f9d6f3dc7824b0b27730f.jpg' },
+{ category: 'Flours', name: 'Rice Flour', price: 95, unit: 'kg', image: 'https://i.pinimg.com/736x/1b/04/4b/1b044b4ceb258295e9c2a05082407ba3.jpg' },
+{ category: 'Flours', name: 'Jowar Flour', price: 110, unit: 'kg', image: 'https://i.pinimg.com/1200x/c8/3a/11/c83a1179cf466472801f15b530f3cf4d.jpg' },
+{ category: 'Flours', name: 'Bajra Flour', price: 100, unit: 'kg', image: 'https://placehold.co/400x300/a8a192/4A3B31?text=Bajra+Flour' },
+{ category: 'Flours', name: 'Nachni (Ragi) Flour', price: 130, unit: 'kg', image: 'https://i.pinimg.com/736x/c4/c7/18/c4c7181d61d1d4fdd2db1cb9167132a4.jpg' },
+{ category: 'Flours', name: 'Makka (Maize) Flour', price: 105, unit: 'kg', image: 'https://placehold.co/400x300/a8a192/4A3B31?text=Makka+Flour' },
+{ category: 'Flours', name: 'Wheat Flour (Chakki Atta)', price: 65, unit: 'kg', image: 'https://i.pinimg.com/736x/2e/4c/69/2e4c69fee9d3166953d3799b691c5b85.jpg' },
+{ category: 'Flours', name: 'Multigrain Atta', price: 140, unit: 'kg', image: 'https://i.pinimg.com/736x/a5/3f/70/a53f706ad0635301ab4b3ea31b0e0c10.jpg' },
+{ category: 'Oils & Ghee', name: 'Groundnut Oil', price: 180, unit: 'liter', image: 'https://i.pinimg.com/1200x/0b/11/5c/0b115c3e81eb43eec3f06ae42bd2106f.jpg' },
+{ category: 'Oils & Ghee', name: 'Cottonseed Oil', price: 160, unit: 'liter', image: 'https://i.pinimg.com/736x/34/a7/4c/34a74cf519edaefe531762709bf51d5e.jpg' },
+{ category: 'Oils & Ghee', name: 'Sunflower Oil', price: 170, unit: 'liter', image: 'https://i.pinimg.com/736x/f3/6d/00/f36d00db1265ed4f5637588470582dcc.jpg' },
+{ category: 'Oils & Ghee', name: 'Mustard Oil', price: 150, unit: 'liter', image: 'https://i.pinimg.com/1200x/82/81/73/828173301d681b2916c061f699e81a7c.jpg' },
+{ category: 'Oils & Ghee', name: 'Sesame Oil (Til Tel)', price: 220, unit: 'liter', image: 'https://i.pinimg.com/736x/7a/bd/2c/7abd2c636a6067cdaf353ec7ec9753ae.jpg' },
+{ category: 'Oils & Ghee', name: 'Coconut Oil', price: 250, unit: 'liter', image: 'https://i.pinimg.com/736x/e3/a8/49/e3a84927bcc4bb6ebb7ff5e507403b3f.jpg' },
+{ category: 'Oils & Ghee', name: 'Soybean Oil', price: 140, unit: 'liter', image: 'https://i.pinimg.com/736x/71/91/57/71915705808d034de0e781ae50669d4e.jpg' },
+{ category: 'Oils & Ghee', name: 'Palm Oil', price: 120, unit: 'liter', image: 'https://i.pinimg.com/736x/7d/c7/99/7dc799171f5aaded0742686c71a6e12f.jpg' },
+{ category: 'Oils & Ghee', name: 'Vanaspati Ghee', price: 240, unit: 'kg', image: 'https://i.pinimg.com/736x/8f/26/17/8f2617ce8f946aeb01028a96afdae4c6.jpg' },
+{ category: 'Oils & Ghee', name: 'Cow Ghee', price: 560, unit: 'kg', image: 'https://i.pinimg.com/736x/76/b6/64/76b664802804f0336c1b97687098c009.jpg' },
+{ category: 'Oils & Ghee', name: 'Buffalo Ghee', price: 480, unit: 'kg', image: 'https://i.pinimg.com/736x/2b/14/81/2b1481988e6734445409933ef693e80b.jpg' },
+{ category: 'Vegetables', name: 'Potatoes', price: 40, unit: 'kg', image: 'https://i.pinimg.com/736x/61/bc/d8/61bcd8a99747117144a2bfad2fa382ba.jpg' },
+{ category: 'Vegetables', name: 'Onions', price: 55, unit: 'kg', image: 'https://i.pinimg.com/736x/bd/2e/c9/bd2ec91cfd3b4f73cf66e31f6ca4c56f.jpg' },
+{ category: 'Vegetables', name: 'Tomatoes', price: 60, unit: 'kg', image: 'https://i.pinimg.com/736x/dd/c6/56/ddc656a62b7d682fa31e60abb9f44b09.jpg' },
+{ category: 'Vegetables', name: 'Brinjal (Ringan)', price: 70, unit: 'kg', image: 'https://i.pinimg.com/1200x/10/21/ad/1021adaf52680395112a381c422899a1.jpg' },
+{ category: 'Vegetables', name: 'Bhindi (Okra)', price: 85, unit: 'kg', image: 'https://i.pinimg.com/736x/39/92/92/3992926670d5ec34dce6bf1f27458e9f.jpg' },
+{ category: 'Vegetables', name: 'Bottle Gourd (Lauki)', price: 50, unit: 'kg', image: 'https://i.pinimg.com/736x/dc/a3/db/dca3dbd68f8586cfcd3b673a137c757a.jpg' },
+{ category: 'Vegetables', name: 'Bitter Gourd (Karela)', price: 90, unit: 'kg', image: 'https://placehold.co/400x300/9e927c/4A3B31?text=Karela' },
+{ category: 'Vegetables', name: 'Cabbage', price: 45, unit: 'kg', image: 'https://i.pinimg.com/1200x/b1/2a/53/b12a532fa575f03b3be647bdf5ae0192.jpg' },
+{ category: 'Vegetables', name: 'Cauliflower', price: 65, unit: 'kg', image: 'https://i.pinimg.com/736x/67/ee/4a/67ee4afdfb8e59b01bbd16ff06f9d7e0.jpg' },
+{ category: 'Vegetables', name: 'Green Peas', price: 120, unit: 'kg', image: 'https://i.pinimg.com/736x/e6/b5/79/e6b579772936c672a0bdc3a7f700ee9e.jpg' },
+{ category: 'Vegetables', name: 'Spinach (Palak)', price: 40, unit: 'bunch', image: 'https://i.pinimg.com/736x/b1/43/f2/b143f2ae286352a37f24b8d78592aaf9.jpg' },
+{ category: 'Vegetables', name: 'Fenugreek (Methi)', price: 35, unit: 'bunch', image: 'https://i.pinimg.com/736x/b0/6c/40/b06c401428a700dd49b3abd72454e51b.jpg' },
+{ category: 'Vegetables', name: 'Coriander Leaves (Dhaniya)', price: 20, unit: 'bunch', image: 'https://i.pinimg.com/1200x/c8/e5/41/c8e541257076f1161ae814a074175cb9.jpg' },
+{ category: 'Vegetables', name: 'Curry Leaves', price: 15, unit: 'bunch', image: 'https://i.pinimg.com/736x/8e/6e/14/8e6e14d007ce0018befc75764f2ecdcc.jpg' },
+{ category: 'Vegetables', name: 'Drumsticks (Saragwa)', price: 140, unit: 'kg', image: 'https://i.pinimg.com/736x/5d/21/67/5d216767b073c7d8716dcb552381e995.jpg' },
+{ category: 'Vegetables', name: 'Cluster Beans (Guvar)', price: 100, unit: 'kg', image: 'https://i.pinimg.com/1200x/1b/3d/be/1b3dbe43733856a255794a11aba53de9.jpg' },
+{ category: 'Vegetables', name: 'Green Chilli', price: 80, unit: 'kg', image: 'https://i.pinimg.com/736x/f7/ce/94/f7ce944a6639a3b5dd1b7dd909b4a30a.jpg' },
+{ category: 'Vegetables', name: 'Garlic', price: 150, unit: 'kg', image: 'https://i.pinimg.com/736x/22/4a/56/224a569ac92b24bb9c15ff4e6bda69d8.jpg' },
+{ category: 'Vegetables', name: 'Ginger', price: 180, unit: 'kg', image: 'https://i.pinimg.com/1200x/85/eb/f3/85ebf3d4373452e3af97b076d2956bc7.jpg' },
+{ category: 'Vegetables', name: 'Cucumber', price: 60, unit: 'kg', image: 'https://i.pinimg.com/1200x/55/f5/29/55f52901e9bf32788fc8c45982224d06.jpg' },
+{ category: 'Vegetables', name: 'Carrots', price: 75, unit: 'kg', image: 'https://i.pinimg.com/736x/9c/1c/3a/9c1c3a3991d7f262d637de06edcc4623.jpg' },
+{ category: 'Vegetables', name: 'Radish (Mooli)', price: 55, unit: 'kg', image: 'https://i.pinimg.com/736x/12/b9/70/12b970d972eff6a6d5b357640b8cfed1.jpg' },
+{ category: 'Vegetables', name: 'Green Beans', price: 110, unit: 'kg', image: 'https://i.pinimg.com/1200x/ce/27/25/ce2725e3e06c9b2773cc7e8c6e66cec8.jpg' },
+{ category: 'Vegetables', name: 'Turnip (Shalgam)', price: 65, unit: 'kg', image: 'https://i.pinimg.com/736x/ed/47/f5/ed47f5b9e497fd59481ff50b76539b41.jpg' },
+{ category: 'Vegetables', name: 'Pumpkin (Kadoo)', price: 55, unit: 'kg', image: 'https://i.pinimg.com/1200x/fc/cf/30/fccf306ceb9f538641d0e12e137d9201.jpg' },
+{ category: 'Vegetables', name: 'Ridge Gourd (Turai)', price: 75, unit: 'kg', image: 'https://i.pinimg.com/736x/e6/04/9d/e6049d18c2aecdc55e6f065884012cc0.jpg' },
+{ category: 'Vegetables', name: 'Tindora (Ivy Gourd)', price: 95, unit: 'kg', image: 'https://i.pinimg.com/1200x/b5/66/1b/b5661b51327c9e0a6b80a8588cf3f14c.jpg' },
+{ category: 'Spices', name: 'Red Chilli Powder', price: 95, unit: '100g', image: 'https://i.pinimg.com/736x/e0/e4/12/e0e4120838af54f6a045e096cfb45f2c.jpg' },
+{ category: 'Spices', name: 'Coriander Powder', price: 85, unit: '100g', image: 'https://i.pinimg.com/1200x/0c/dc/46/0cdc4623f4d4e3b5b3f770e496c689bd.jpg' },
+{ category: 'Spices', name: 'Cumin Seeds (Jeera)', price: 120, unit: '100g', image: 'https://i.pinimg.com/736x/46/55/28/465528aec59c7c8c4b162d1122d5f4f6.jpg' },
+{ category: 'Spices', name: 'Mustard Seeds (Rai)', price: 60, unit: '100g', image: 'https://i.pinimg.com/736x/01/35/7d/01357dd7090c618d1afb32fcec6822c5.jpg' },
+{ category: 'Spices', name: 'Fenugreek Seeds (Methi Dana)', price: 55, unit: '100g', image: 'https://i.pinimg.com/1200x/dc/72/cd/dc72cdc6e7679a2f4c19a62fc2ef43f7.jpg' },
+{ category: 'Spices', name: 'Cloves (Laung)', price: 180, unit: '50g', image: 'https://i.pinimg.com/736x/16/29/64/162964043cace2c85784dcbad8dee8e7.jpg' },
+{ category: 'Spices', name: 'Cinnamon Sticks (Dalchini)', price: 150, unit: '50g', image: 'https://i.pinimg.com/1200x/42/4d/fc/424dfc1a0ce4b62dc05f9809ae9010e9.jpg' },
+{ category: 'Spices', name: 'Black Pepper', price: 160, unit: '50g', image: 'https://i.pinimg.com/736x/99/26/bd/9926bd3637e4d326c7059bc84b421cef.jpg' },
+{ category: 'Spices', name: 'Cardamom (Elaichi)', price: 280, unit: '50g', image: 'https://i.pinimg.com/1200x/30/9f/99/309f999f2e107121ae20bd7907ab9698.jpg' },
+{ category: 'Spices', name: 'Bay Leaves (Tej Patta)', price: 60, unit: 'pack', image: 'https://i.pinimg.com/1200x/74/51/04/7451048da222bdbcf5efc6fbd69d9a24.jpg' },
+{ category: 'Spices', name: 'Star Anise', price: 190, unit: '50g', image: 'https://i.pinimg.com/1200x/9e/34/ae/9e34aef7510d133b5a4e068cbd61b12c.jpg' },
+{ category: 'Spices', name: 'Dry Red Chillies', price: 120, unit: '100g', image: 'https://i.pinimg.com/736x/80/47/b6/8047b614b16f284d371da42362170f72.jpg' },
+{ category: 'Spices', name: 'Asafoetida (Hing)', price: 350, unit: '50g', image: 'https://i.pinimg.com/736x/bf/eb/15/bfeb15c19fdca81b08433a00cb85028f.jpg' },
+{ category: 'Spices', name: 'Kasuri Methi (Dried Fenugreek)', price: 90, unit: '50g', image: 'https://i.pinimg.com/1200x/bc/a2/9c/bca29c9d25fa8223a261354a6c0e0c2f.jpg' },
+{ category: 'Spices', name: 'Garam Masala', price: 150, unit: '100g', image: 'https://i.pinimg.com/1200x/87/fa/78/87fa789e9fd1d0274b3272dc941faa32.jpg' },
+{ category: 'Spices', name: 'Kitchen King Masala', price: 160, unit: '100g', image: 'https://i.pinimg.com/736x/f5/d6/29/f5d62948f4f691d5a2020d741b95fbe6.jpg' },
+{ category: 'Spices', name: 'Chaat Masala', price: 70, unit: '100g', image: 'https://i.pinimg.com/1200x/f9/20/ff/f920ffa3944f958814bd4ea4c11d0c15.jpg' },
+{ category: 'Spices', name: 'Pav Bhaji Masala', price: 80, unit: '100g', image: 'https://i.pinimg.com/736x/5e/f0/06/5ef006eae7600d6b77f071b5757be1f8.jpg' },
+{ category: 'Spices', name: 'Dabeli Masala', price: 95, unit: '100g', image: 'https://i.pinimg.com/736x/4c/df/1e/4cdf1eca484f42708d1aef3118a10316.jpg' },
+{ category: 'Pulses & Grains', name: 'Toor Dal (Arhar)', price: 160, unit: 'kg', image: 'https://i.pinimg.com/1200x/d8/61/02/d86102439ad2b0cc59581d8d8b38d0f9.jpg' },
+{ category: 'Pulses & Grains', name: 'Moong Dal', price: 140, unit: 'kg', image: 'https://i.pinimg.com/1200x/22/25/ca/2225cab7e57bf04300304740d5f9c133.jpg' },
+{ category: 'Pulses & Grains', name: 'Urad Dal', price: 150, unit: 'kg', image: 'https://i.pinimg.com/736x/11/bf/c5/11bfc5c5ae48ab57bdbc6788a4b63ba5.jpg' },
+{ category: 'Pulses & Grains', name: 'Chana Dal', price: 120, unit: 'kg', image: 'https://i.pinimg.com/736x/c8/b8/13/c8b813bade65b1c456fdfe8fab455928.jpg' },
+{ category: 'Pulses & Grains', name: 'Masoor Dal', price: 130, unit: 'kg', image: 'https://i.pinimg.com/1200x/eb/f5/9c/ebf59cf84dd8bfbecdd92cfe9939aca4.jpg' },
+{ category: 'Pulses & Grains', name: 'Kabuli Chana (Chickpeas)', price: 160, unit: 'kg', image: 'https://i.pinimg.com/1200x/4d/8e/07/4d8e0701058c6206c3ed3b968bf0cf50.jpg' },
+{ category: 'Pulses & Grains', name: 'Rajma (Kidney Beans)', price: 170, unit: 'kg', image: 'https://i.pinimg.com/1200x/c6/70/0c/c6700cf1be75484fa3b4865573f0dcb4.jpg' },
+{ category: 'Pulses & Grains', name: 'Whole Moong', price: 130, unit: 'kg', image: 'https://i.pinimg.com/736x/55/c5/09/55c50991cf4755604458d3e95db549eb.jpg' },
+{ category: 'Pulses & Grains', name: 'Whole Masoor', price: 125, unit: 'kg', image: 'https://i.pinimg.com/736x/5f/a6/81/5fa68187e84e3b4b75c87a214ad353a8.jpg' },
+{ category: 'Pulses & Grains', name: 'Black Chana', price: 110, unit: 'kg', image: 'https://i.pinimg.com/736x/fe/4e/5b/fe4e5b9f30aac1db6f800668e1914714.jpg' },
+{ category: 'Condiments', name: 'Salt (Tata Iodized)', price: 25, unit: 'kg', image: 'https://i.pinimg.com/736x/97/6b/32/976b3214608a1948d2e430478fe1dc26.jpg' },
+{ category: 'Condiments', name: 'Black Salt (Kala Namak)', price: 45, unit: '200g', image: 'https://i.pinimg.com/1200x/06/64/00/066400501394aabb4dc69b0407a48671.jpg' },
+{ category: 'Condiments', name: 'Sugar', price: 50, unit: 'kg', image: 'https://i.pinimg.com/1200x/ff/08/c7/ff08c7a280a2e74ca1c06bdc309c0f63.jpg' },
+{ category: 'Condiments', name: 'Jaggery (Gur)', price: 90, unit: 'kg', image: 'https://i.pinimg.com/736x/c9/aa/81/c9aa81a68177577904cbafa32feca775.jpg' },
+{ category: 'Condiments', name: 'Tamarind (Imli)', price: 120, unit: '250g', image: 'https://i.pinimg.com/1200x/77/2e/1a/772e1a9d227b36da4829da77ee3eff24.jpg' },
+{ category: 'Condiments', name: 'Dry Mango Powder (Amchur)', price: 150, unit: '100g', image: 'https://i.pinimg.com/736x/d3/4f/f7/d34ff730d84dc6cf83ef69585f542af8.jpg' },
+{ category: 'Condiments', name: 'Pickle Masala', price: 160, unit: '100g', image: 'https://i.pinimg.com/736x/78/d3/1b/78d31bfade1684dff5deb6f8b5b64ffa.jpg' },
+{ category: 'Condiments', name: 'Lemon Juice Concentrate', price: 60, unit: 'bottle', image: 'https://i.pinimg.com/736x/38/06/af/3806afd63b9835895abcaafe8b2284d5.jpg' },
+{ category: 'Condiments', name: 'Vinegar', price: 45, unit: 'bottle', image: 'https://i.pinimg.com/736x/4f/65/e2/4f65e285436a2834ba162734c3335088.jpg' },
+{ category: 'Condiments', name: 'Soy Sauce', price: 120, unit: 'bottle', image: 'https://i.pinimg.com/736x/a3/a3/97/a3a397a1acead55ca8595e2398180f55.jpg' },
+{ category: 'Dry Fruits', name: 'Cashews (Kaju)', price: 750, unit: 'kg', image: 'https://i.pinimg.com/736x/78/05/4e/78054eaf3e7f91130763aea3dcfb48fc.jpg' },
+{ category: 'Dry Fruits', name: 'Almonds (Badam)', price: 820, unit: 'kg', image: 'https://i.pinimg.com/736x/76/25/50/7625507c80021f735bceb55d39157059.jpg' },
+{ category: 'Dry Fruits', name: 'Raisins (Kishmish)', price: 280, unit: 'kg', image: 'https://i.pinimg.com/1200x/d7/6c/c6/d76cc6ee9ab070718ebab25f5f488e73.jpg' },
+{ category: 'Dry Fruits', name: 'Pistachios (Pista)', price: 950, unit: 'kg', image: 'https://i.pinimg.com/736x/6a/26/4d/6a264d57f0ce673d8b9dc254049ef149.jpg' },
+{ category: 'Dry Fruits', name: 'Walnuts (Akhrot)', price: 880, unit: 'kg', image: 'https://i.pinimg.com/1200x/08/3e/a3/083ea38e1fc625162fd8989f9ea78edb.jpg' },
+{ category: 'Dry Fruits', name: 'Dates (Khajoor)', price: 320, unit: 'kg', image: 'https://i.pinimg.com/736x/ef/19/40/ef19400740a5f384089bd283c6d0e003.jpg' },
+{ category: 'Dry Fruits', name: 'Figs (Anjeer)', price: 640, unit: 'kg', image: 'https://i.pinimg.com/736x/ae/f6/d7/aef6d73d097c4e7383b77f17fddc5594.jpg' },
+{ category: 'Dry Fruits', name: 'Dry Coconut (Copra)', price: 180, unit: 'kg', image: 'https://i.pinimg.com/736x/98/aa/27/98aa2711e8706920f5209131de77937f.jpg' },
+{ category: 'Dry Fruits', name: 'Fox Nuts (Makhana)', price: 480, unit: 'kg', image: 'https://i.pinimg.com/1200x/8e/32/5b/8e325bbfdee3d146e05e9e3dd7a7f40e.jpg' },
+{ category: 'Dry Fruits', name: 'Chironji Seeds', price: 600, unit: 'kg', image: 'https://i.pinimg.com/736x/6b/a8/ee/6ba8ee9c538d799a7a90cc79640b169c.jpg' },
+{ category: 'Dairy', name: 'Fresh Curd (Dahi)', price: 80, unit: 'kg', image: 'https://i.pinimg.com/1200x/bf/7b/a5/bf7ba558b28f82929c43122b2ee37e03.jpg' },
+{ category: 'Dairy', name: 'Buttermilk (Chhas)', price: 40, unit: 'liter', image: 'https://i.pinimg.com/736x/61/a7/7c/61a77c282a2700ca4bc55b51518cd0f0.jpg' },
+{ category: 'Dairy', name: 'Rajwadi Chhas', price: 65, unit: 'liter', image: 'https://i.pinimg.com/736x/ed/4f/17/ed4f170934a6903610456c6c263911d8.jpg' },
+{ category: 'Dairy', name: 'Fresh Cream', price: 220, unit: '500ml', image: 'https://i.pinimg.com/736x/a2/a0/6e/a2a06ea87463d95d660e914a211c72c4.jpg' },
+{ category: 'Dairy', name: 'Whipping Cream', price: 450, unit: '500ml', image: 'https://i.pinimg.com/1200x/ad/65/f4/ad65f4578dbc7ad0cdeb187c50bc7a0d.jpg' },
+{ category: 'Dairy', name: 'Condensed Milk', price: 120, unit: 'tin', image: 'https://i.pinimg.com/1200x/11/50/01/11500193d87d15efa79f31bcdf3bfbe8.jpg' },
+{ category: 'Dairy', name: 'Evaporated Milk', price: 110, unit: 'tin', image: 'https://i.pinimg.com/1200x/0e/15/d8/0e15d85ac11c71bc780a4faf9233a635.jpg' },
+{ category: 'Dairy', name: 'Khoya/Mawa', price: 380, unit: 'kg', image: 'https://i.pinimg.com/1200x/6a/d2/36/6ad236d0704c788219bbab69260e8d5d.jpg' },
+{ category: 'Dairy', name: 'Paneer', price: 300, unit: 'kg', image: 'https://i.pinimg.com/736x/c1/33/d5/c133d56928aeca8c44117eabab95933b.jpg' },
+{ category: 'Dessert Ingredients', name: 'Vanilla Essence', price: 90, unit: '30ml', image: 'https://i.pinimg.com/1200x/94/53/9b/94539b3e8314a358ff4713ca5c6d2726.jpg' },
+{ category: 'Dessert Ingredients', name: 'Cocoa Powder', price: 140, unit: '200g', image: 'https://i.pinimg.com/1200x/89/9a/fd/899afd19f79e91e8395e00338910c012.jpg' },
+{ category: 'Dessert Ingredients', name: 'Dark Chocolate', price: 320, unit: '200g', image: 'https://i.pinimg.com/1200x/5a/71/83/5a7183af8c8d61d76b5628042abcb7d8.jpg' },
+{ category: 'Dessert Ingredients', name: 'Milk Chocolate', price: 300, unit: '200g', image: 'https://i.pinimg.com/736x/cb/56/1d/cb561d76dfd5372b72c45edc9c77b289.jpg' },
+{ category: 'Dessert Ingredients', name: 'Baking Powder', price: 45, unit: '100g', image: 'https://i.pinimg.com/1200x/26/06/4e/26064ee991eb7c0f70797761193e9aa2.jpg' },
+{ category: 'Dessert Ingredients', name: 'Baking Soda', price: 30, unit: '100g', image: 'https://i.pinimg.com/1200x/43/af/30/43af305576280b97b47fc36493a63bec.jpg' },
+{ category: 'Dessert Ingredients', name: 'Corn Flour', price: 60, unit: '500g', image: 'https://i.pinimg.com/736x/bd/1e/b8/bd1eb8a3e7035deb031c077c38986914.jpg' },
+{ category: 'Dessert Ingredients', name: 'Custard Powder', price: 75, unit: '500g', image: 'https://i.pinimg.com/736x/39/b5/4e/39b54e7f563d0407b7481bf5e26756ff.jpg' },
+{ category: 'Dessert Ingredients', name: 'Gelatin', price: 95, unit: '100g', image: 'https://i.pinimg.com/1200x/27/1c/d0/271cd0912e113b6b5eb0f97b0b16f5d3.jpg' },
+{ category: 'Dessert Ingredients', name: 'Agar Agar (China Grass)', price: 120, unit: '100g', image: 'https://i.pinimg.com/736x/54/61/1e/54611e1a7c46e3050aac22154731a310.jpg' },
+{ category: 'Spices', name: 'Cloves', price: 780, unit: '250g', image: 'https://i.pinimg.com/1200x/b9/33/2a/b9332a53cfcc292a42d6fcc351fb816f.jpg' },
+{ category: 'Ice Cream Ingredients', name: 'Ice Cream Mix Powder', price: 180, unit: '500g', image: 'https://i.pinimg.com/736x/d7/00/47/d70047ada8eece693453050107c75bff.jpg' },
+{ category: 'Ice Cream Ingredients', name: 'Fruit Crush (Strawberry)', price: 150, unit: '750ml', image: 'https://i.pinimg.com/736x/44/0b/04/440b0467b105be80366df81943316d6f.jpg' },
+{ category: 'Ice Cream Ingredients', name: 'Chocolate Syrup', price: 180, unit: '500ml', image: 'https://i.pinimg.com/736x/09/43/07/0943072e408822a3910a9d371aa808f2.jpg' },
+{ category: 'Ice Cream Ingredients', name: 'Sprinkles (Assorted)', price: 90, unit: '100g', image: 'https://i.pinimg.com/1200x/02/77/ab/0277ab7f3283937a2b2fda3746282381.jpg' },
+{ category: 'Ice Cream Ingredients', name: 'Waffle Cones', price: 150, unit: 'pack of 10', image: 'https://i.pinimg.com/1200x/77/75/ed/7775edc261eef95ea293dcd3ae517f8f.jpg' },
+{ category: 'Ice Cream Ingredients', name: 'Choco Chips', price: 150, unit: 'pack of 10', image: 'https://i.pinimg.com/736x/a0/2f/4a/a02f4a50e9354806f34da424d6cd0188.jpg' },
+
+{ category: 'Non-Veg', name: 'Chicken Curry Cut', price: 280, unit: 'kg', image: 'https://i.pinimg.com/736x/32/b4/8d/32b48dafcaa9618ffb3083439054318e.jpg' },
+{ category: 'Non-Veg', name: 'Chicken Boneless', price: 340, unit: 'kg', image: 'https://i.pinimg.com/736x/7c/c7/8e/7cc78ecb926db6d9801a1615c528e2ce.jpg' },
+{ category: 'Non-Veg', name: 'Mutton Curry Cut', price: 650, unit: 'kg', image: 'https://i.pinimg.com/736x/ab/8c/66/ab8c66f65ad51e40aa5b7eb5cbdb4ac9.jpg' },
+{ category: 'Non-Veg', name: 'Mutton Keema', price: 700, unit: 'kg', image: 'https://i.pinimg.com/1200x/5f/7c/ce/5f7cce4a8161a647a13abe30b2b5a022.jpg' },
+{ category: 'Non-Veg', name: 'Fish (Rohu)', price: 400, unit: 'kg', image: 'https://i.pinimg.com/736x/5a/c7/ee/5ac7ee89f8f5d0956e50d6b8502e7a5e.jpg' },
+{ category: 'Non-Veg', name: 'Prawns (Medium)', price: 750, unit: 'kg', image: 'https://i.pinimg.com/1200x/06/3b/f8/063bf8a4ab01c4465de11a1ce9681049.jpg' },
+{ category: 'Non-Veg', name: 'Eggs (Farm Fresh)', price: 75, unit: 'dozen', image: 'https://i.pinimg.com/736x/83/5d/bd/835dbde7920c868ae03478a4496566fb.jpg' },
+{ category: 'Non-Veg', name: 'Duck Eggs', price: 120, unit: 'dozen', image: 'https://i.pinimg.com/736x/84/13/66/841366ba2aad4af8a12f71714d52f5e7.jpg' },
+{ category: 'Non-Veg', name: 'Crab (Blue)', price: 800, unit: 'kg', image: 'https://i.pinimg.com/1200x/c3/68/b2/c368b2c5f9e60b6a6be81002fa110b2c.jpg' },
+{ category: 'Non-Veg', name: 'Lamb Chops', price: 950, unit: 'kg', image: 'https://i.pinimg.com/1200x/a2/9a/10/a29a1080ed44d17de82f931709c0fa95.jpg' },
+
+        
+                ];
+
+            // Function to shuffle an array (Fisher-Yates shuffle algorithm)
+            function shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+
+            // Function to render products
+            function renderProducts(productsToRender) {
+                const productGrid = document.getElementById('product-grid');
+                productGrid.innerHTML = '';
+                productsToRender.forEach(item => {
+                    const productCard = `
+                        <div class="product-card-container rounded-lg shadow-lg relative p-4" data-name="${item.name}">
+                            <img src="${item.image}" alt="${item.name}" class="w-full h-48 object-cover rounded-md mb-4">
+                            <div class="p-2 flex-grow">
+                                <h3 class="text-xl font-bold text-brown mb-1">${item.name}</h3>
+                                <p class="text-md text-gray-700">${item.category}</p>
+                                <p class="text-lg font-semibold text-accent mt-2">₹${item.price} <span class="text-sm text-gray-500">/${item.unit}</span></p>
+                            </div>
+                            <button class="add-to-cart-btn mt-4 mx-auto">Add to Cart</button>
+                        </div>
+                    `;
+                    productGrid.innerHTML += productCard;
+                });
+
+                // Attach event listeners to all new "Add to Cart" buttons
+                document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const productName = e.target.closest('.product-card-container').dataset.name;
+                        currentProduct = products.find(p => p.name === productName);
+                        
+                        // Populate modal with product info
+                        document.getElementById('modal-product-title').textContent = currentProduct.name;
+                        document.getElementById('quantity-input').value = 1;
+                        document.getElementById('total-price-display').textContent = `₹${currentProduct.price}`;
+                        
+                        // Show the quantity modal
+                        quantityModal.style.display = 'block';
+                    });
+                });
+            }
+
+            // Function to update cart counter
+            function updateCartCounter() {
+                const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+                document.getElementById('cart-counter').textContent = totalItems;
+            }
+
+            // Show and hide message box
+            function showMessage(msg) {
+                const messageBox = document.getElementById('location-message');
+                messageBox.textContent = msg;
+                messageBox.classList.remove('hidden');
+                setTimeout(() => {
+                    messageBox.classList.add('hidden');
+                }, 3000); // Hide after 3 seconds
+            }
+
+            const locationButton = document.getElementById('location-button');
+            const locationModal = document.getElementById('location-modal');
+            const locationListContainer = document.getElementById('location-list-container');
+            const manualInputSection = document.getElementById('manual-input-section');
+            const confirmLocationBtn = document.getElementById('confirm-location-btn');
+            const modalTitle = document.getElementById('modal-title');
+            const modalSubtitle = document.getElementById('modal-subtitle');
+            const quantityModal = document.getElementById('quantity-modal');
+            const searchInput = document.getElementById('search-input');
+
+            // Location modal functionality
+            function renderLocationList(items) {
+                locationListContainer.innerHTML = '';
+                items.forEach(item => {
+                    const div = document.createElement('div');
+                    div.textContent = item;
+                    div.classList.add('location-item');
+                    div.dataset.value = item;
+                    locationListContainer.appendChild(div);
+                });
+            }
+
+            function handleStateClick(state) {
+                currentSelection = state;
+                currentStep = 'city';
+                modalTitle.textContent = `Select Your City in ${state}`;
+                modalSubtitle.textContent = 'Please select a city from the list.';
+                renderLocationList(locations[state]);
+            }
+
+            function handleCityClick(city) {
+                currentSelection = city;
+                currentStep = 'area';
+                modalTitle.textContent = `Enter Your Area in ${city}`;
+                modalSubtitle.textContent = 'Please type your area name and confirm.';
+                locationListContainer.classList.add('hidden');
+                manualInputSection.classList.remove('hidden');
+                confirmLocationBtn.textContent = 'Confirm Area';
+            }
+
+            function handleAreaInput() {
+                const areaName = document.getElementById('area-name').value;
+                if (areaName.trim() !== '') {
+                    userLocation = `${areaName}, ${currentSelection}`;
+                    localStorage.setItem('userLocation', userLocation);
+                    locationButton.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${areaName}`;
+                    locationModal.style.display = 'none';
+                    showMessage(`Location set to ${areaName}, ${currentSelection}!`);
+                    // Reset modal state
+                    locationListContainer.classList.remove('hidden');
+                    manualInputSection.classList.add('hidden');
+                    confirmLocationBtn.textContent = 'Confirm Location';
+                    document.getElementById('area-name').value = '';
+                } else {
+                    showMessage('Please enter a valid area name.');
+                }
+            }
+
+            locationButton.addEventListener('click', () => {
+                currentStep = 'state';
+                modalTitle.textContent = 'Select Your State';
+                modalSubtitle.textContent = 'Please select your state from the list.';
+                renderLocationList(Object.keys(locations));
+                locationListContainer.classList.remove('hidden');
+                manualInputSection.classList.add('hidden');
+                locationModal.style.display = 'block';
+            });
+
+            locationListContainer.addEventListener('click', (e) => {
+                if (e.target.classList.contains('location-item')) {
+                    const value = e.target.dataset.value;
+                    if (currentStep === 'state') {
+                        handleStateClick(value);
+                    } else if (currentStep === 'city') {
+                        handleCityClick(value);
+                    }
+                }
+            });
+
+            confirmLocationBtn.addEventListener('click', () => {
+                if (currentStep === 'area') {
+                    handleAreaInput();
+                } else {
+                    // This case shouldn't be reached if logic is correct, but for safety
+                    showMessage('Please select a city first.');
+                }
+            });
+
+            document.querySelectorAll('.close-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    locationModal.style.display = 'none';
+                    quantityModal.style.display = 'none';
+                });
+            });
+
+            window.addEventListener('click', (e) => {
+                if (e.target === locationModal) {
+                    locationModal.style.display = 'none';
+                }
+                if (e.target === quantityModal) {
+                    quantityModal.style.display = 'none';
+                }
+            });
+
+            // Quantity modal functionality
+            const quantityInput = document.getElementById('quantity-input');
+            const totalPriceDisplay = document.getElementById('total-price-display');
+
+            document.getElementById('quantity-minus').addEventListener('click', () => {
+                let quantity = parseInt(quantityInput.value);
+                if (quantity > 1) {
+                    quantity--;
+                    quantityInput.value = quantity;
+                    totalPriceDisplay.textContent = `₹${quantity * currentProduct.price}`;
+                }
+            });
+
+            document.getElementById('quantity-plus').addEventListener('click', () => {
+                let quantity = parseInt(quantityInput.value);
+                quantity++;
+                quantityInput.value = quantity;
+                totalPriceDisplay.textContent = `₹${quantity * currentProduct.price}`;
+            });
+
+            quantityInput.addEventListener('input', () => {
+                let quantity = parseInt(quantityInput.value) || 0;
+                totalPriceDisplay.textContent = `₹${quantity * currentProduct.price}`;
+            });
+
+            document.getElementById('confirm-add-to-cart').addEventListener('click', () => {
+                let quantity = parseInt(quantityInput.value);
+                if (quantity > 0) {
+                    // Check if the item already exists in the cart
+                    const existingItemIndex = cartItems.findIndex(item => item.name === currentProduct.name);
+                    
+                    if (existingItemIndex > -1) {
+                        // Update existing item
+                        cartItems[existingItemIndex].quantity += quantity;
+                        cartItems[existingItemIndex].totalPrice += quantity * currentProduct.price;
+                    } else {
+                        // Add new item
+                        const total = quantity * currentProduct.price;
+                        cartItems.push({
+                            name: currentProduct.name,
+                            price: currentProduct.price,
+                            quantity: quantity,
+                            unit: currentProduct.unit,
+                            totalPrice: total,
+                            image: currentProduct.image
+                        });
+                    }
+
+                    // Save the updated cart to localStorage
+                    localStorage.setItem('cartItems', JSON.stringify(cartItems));
+
+                    // Update cart counter
+                    updateCartCounter();
+
+                    showMessage(`${quantity} ${currentProduct.name} added to cart!`);
+                    
+                    quantityModal.style.display = 'none';
+                    console.log("Current Cart:", cartItems);
+                }
+            });
+
+            // Handle search input
+            searchInput.addEventListener('input', (e) => {
+                const searchText = e.target.value.toLowerCase();
+                const filteredProducts = products.filter(item => 
+                    item.name.toLowerCase().includes(searchText) || 
+                    item.category.toLowerCase().includes(searchText)
+                );
+                renderProducts(filteredProducts);
+            });
+
+            // Initial rendering of products and cart counter
+            // Shuffle the products array before the initial render
+            const shuffledProducts = shuffleArray([...products]);
+            renderProducts(shuffledProducts);
+            updateCartCounter();
+            if (userLocation) {
+                const area = userLocation.split(',')[0];
+                locationButton.innerHTML = `<i class="fa-solid fa-location-dot"></i> ${area}`;
+            }
+        });
+    </script>
+</body>
+</html>

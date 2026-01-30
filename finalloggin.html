@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Dreamy Bubble Login</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    /* (your CSS stays exactly the same) */
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Quicksand', sans-serif; }
+    html, body { height: 100%; overflow: hidden; cursor: default; }
+    body {
+      background: linear-gradient(120deg, #fceaea, #f9f5ef, #d6f5f2, #f3e5f5, #5f3316, #ffffff);
+      background-size: 400% 400%;
+      animation: waterFlow 18s ease infinite;
+      display: flex; justify-content: center; align-items: center; min-height: 100vh;
+    }
+    @keyframes waterFlow { 0%{background-position:0% 50%} 50%{background-position:100% 50%} 100%{background-position:0% 50%} }
+    .login-box {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(14px);
+      border-radius: 18px;
+      padding: 40px;
+      width: 350px;
+      max-width: 90%;
+      margin: auto;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.2);
+      transition: all 0.3s ease;
+      z-index: 2;
+      position: relative;
+    }
+    .login-box:hover { transform: scale(1.03); box-shadow: 0 0 50px rgba(255,255,255,0.2); }
+    .login-box h2 { text-align: center; color: #5f3316; margin-bottom: 25px; font-size: 30px; }
+    .input-box { position: relative; margin-bottom: 25px; }
+    .input-box input {
+      width: 100%; padding: 12px 10px; background: rgba(255,255,255,0.4); border: none;
+      border-radius: 8px; outline: none; color: #000; font-size: 15px;
+    }
+    .input-box label {
+      position: absolute; top: 12px; left: 10px; color: #333; pointer-events: none;
+      transition: 0.3s ease; font-size: 14px;
+    }
+    .input-box input:focus + label,
+    .input-box input:not(:placeholder-shown) + label {
+      top: -10px; left: 8px; font-size: 11px; color: #5f3316;
+    }
+    .login-btn {
+      width: 100%; padding: 12px; border: none; border-radius: 8px;
+      background: #5f3316; color: #fff; font-weight: bold; cursor: pointer;
+      transition: background 0.3s ease;
+    }
+    .login-btn:hover { background: #3d2310; }
+    .extra-options { margin-top: 20px; text-align: center; font-size: 14px; }
+    .extra-options a { color: #5f3316; text-decoration: none; font-weight: bold; }
+    .extra-options a:hover { text-decoration: underline; }
+    #error { color: red; font-size: 14px; text-align: center; margin-top: 15px; }
+    .input-box.shake input { animation: shake 0.4s; border: 2px solid red; }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px)} 50%{transform:translateX(5px)} 75%{transform:translateX(-5px)} }
+    .bubble { position: absolute; width: 12px; height: 12px; border-radius: 50%; opacity: 0.6; animation: floatUp 10s linear infinite; z-index: 0; }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.5); opacity: 0.5; }
+      80% { opacity: 0.9; }
+      100% { transform: translateY(-120vh) scale(1.2); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-box" id="loginBox">
+    <h2>Login</h2>
+    <!-- ✅ form connected to PHP -->
+    <form id="loginForm" action="save_login.php" method="POST" autocomplete="off">
+      <div class="input-box" id="userBox">
+        <input type="text" name="username" required placeholder=" " id="username" autocomplete="off">
+        <label for="username">Username</label>
+      </div>
+      <div class="input-box" id="passBox">
+        <input type="password" name="password" required placeholder=" " id="password" autocomplete="new-password">
+        <label for="password">Password</label>
+      </div>
+      <button class="login-btn" type="submit">Login</button>
+      <div class="extra-options">
+        <p>Don't have an account? <a href="createnewaccount.html">Sign Up</a></p>
+      </div>
+      <p id="error"></p>
+    </form>
+  </div>
+
+  <script>
+    // Floating bubbles background
+    const colors = ['#ffd6e0', '#b2f7ef', '#ffffff', '#5f3316'];
+    function createBubble() {
+      const bubble = document.createElement('div');
+      bubble.classList.add('bubble');
+      bubble.style.left = Math.random() * 100 + 'vw';
+      bubble.style.bottom = '-20px';
+      bubble.style.background = colors[Math.floor(Math.random() * colors.length)];
+      bubble.style.animationDuration = (8 + Math.random() * 4) + 's';
+      document.body.appendChild(bubble);
+      setTimeout(() => bubble.remove(), 12000);
+    }
+    setInterval(createBubble, 400);
+
+    // ✅ Validation Script
+    const form = document.getElementById('loginForm');
+    const errorDisplay = document.getElementById('error');
+    const userBox = document.getElementById('userBox');
+    const passBox = document.getElementById('passBox');
+
+    form.addEventListener('submit', function (e) {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      errorDisplay.textContent = '';
+      userBox.classList.remove('shake');
+      passBox.classList.remove('shake');
+
+      const onlyLetters = /^[A-Za-z]+$/;
+      const hasLetter = /[A-Za-z]/.test(password);
+      const hasNumber = /\d/.test(password);
+      const hasSpecial = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+
+      // Username validation
+      if (username.length < 2 || !onlyLetters.test(username)) {
+        e.preventDefault();
+        errorDisplay.textContent = "Username must be at least 2 letters (no numbers or special characters).";
+        userBox.classList.add('shake');
+        return;
+      }
+
+      // Password validation
+      if (password.length < 8 || password.length > 18) {
+        e.preventDefault();
+        errorDisplay.textContent = "Password must be 8–18 characters long.";
+        passBox.classList.add('shake');
+        return;
+      }
+      if (!hasLetter || !hasNumber || !hasSpecial) {
+        e.preventDefault();
+        errorDisplay.textContent = "Password must include at least one letter, one number, and one special character.";
+        passBox.classList.add('shake');
+        return;
+      }
+
+      // ✅ If all checks pass → allow submit to PHP (save_login.php)
+    });
+  </script>
+</body>
+</html>

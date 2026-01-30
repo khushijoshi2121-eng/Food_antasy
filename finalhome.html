@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Food Fantasy- Recipes & Groceries</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Apply the Quicksand font globally for body text */
+        body {
+            font-family: 'Quicksand', sans-serif;
+        }
+        /* Custom styles for the social icons to look like the image */
+        .social-icon {
+            @apply bg-white text-gray-700 p-2 rounded-full shadow-md hover:bg-pink-100 transition-colors duration-200;
+        }
+        /* Custom style for the Sacramento font for the main title */
+        .sacramento-font {
+            font-family: 'Sacramento', cursive;
+        }
+        /* Hide the scrollbar for the popular picks section */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;  /* IE and Edge */
+            scrollbar-width: none;  /* Firefox */
+        }
+        /* Custom styles for the modal/message box */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed; /* Stay in place */
+            z-index: 100; /* Sit on top */
+            left: 0;
+            top: 0;
+            width: 100%; /* Full width */
+            height: 100%; /* Full height */
+            overflow: auto; /* Enable scroll if needed */
+            background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+            backdrop-filter: blur(5px); /* Add a blur effect */
+            -webkit-backdrop-filter: blur(5px);
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal.is-active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            padding: 24px;
+            border: 1px solid #888;
+            width: 90%; 
+            max-width: 500px;
+            border-radius: 20px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s ease-in-out;
+        }
+        .modal.is-active .modal-content {
+            transform: scale(1);
+        }
+
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            position: absolute;
+            top: 10px;
+            right: 20px;
+        }
+
+        .close-btn:hover,
+        .close-btn:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+        .stars .star-icon {
+            cursor: pointer;
+            color: #ccc;
+            font-size: 30px;
+            transition: color 0.2s;
+        }
+        .stars .star-icon.active {
+            color: #ffc107;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-r from-pink-100 via-yellow-100 to-teal-100 text-gray-800">
+
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <header class="bg-gradient-to-r from-teal-100 to-pink-200 flex items-center justify-between py-6 px-8 rounded-b-3xl shadow-lg relative">
+            <div class="flex items-center">
+                <span class="sacramento-font text-5xl font-bold text-amber-900">Food Fantasy</span>
+            </div>
+            
+            <nav class="hidden md:flex flex-wrap justify-center space-x-6 text-gray-700 font-medium">
+                <a href="finalalldishes.html" class="hover:text-pink-600 transition-colors">Recipes</a>
+                <a href="finalgroccery.html" class="hover:text-pink-600 transition-colors">Groceries</a>
+                <a href="finalwishlist.html" class="hover:text-pink-600 transition-colors">Wishlist</a>
+                <a href="finalbill.html" class="hover:text-pink-600 transition-colors">Cart</a>
+            </nav>
+            
+            <div class="relative inline-block text-left group">
+                <button id="hamburger-menu" class="text-gray-700 hover:text-pink-600 transition-colors duration-200 focus:outline-none">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+
+                <div id="desktop-dropdown" class="absolute right-0 mt-0 w-48 rounded-md shadow-lg bg-white ring-1 ring-black ring-opacity-5 focus:outline-none hidden md:group-hover:block">
+                    <div class="py-1" role="menu" aria-orientation="vertical" aria-labelledby="options-menu">
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-pink-600" role="menuitem">AI</a>
+                        <a href="finalloggin.html" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-pink-600" role="menuitem">Logout</a>
+                        <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100 hover:text-pink-600" role="menuitem">Profile</a>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div id="mobile-menu-panel" class="fixed top-0 left-0 w-full h-full bg-white bg-opacity-95 z-50 transform -translate-x-full transition-transform duration-300 md:hidden">
+            <div class="flex justify-end p-6">
+                <button id="close-menu" class="text-gray-700 hover:text-pink-600 transition-colors duration-200">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <nav class="flex flex-col items-center space-y-6 text-gray-800 text-lg font-medium pt-12">
+                <a href="#" class="hover:text-pink-600 transition-colors">Recipes</a>
+                <a href="#" class="hover:text-pink-600 transition-colors">groceries</a>
+                <a href="#" class="hover:text-pink-600 transition-colors">Wishlist</a>
+                <a href="#" class="hover:text-pink-600 transition-colors">Cart</a>
+                <a href="#" class="hover:text-pink-600 transition-colors">AI</a>
+                <a href="#" class="hover:text-pink-600 transition-colors">Login / Sign up</a>
+                <a href="#" class="hover:text-pink-600 transition-colors">Profile</a>
+            </nav>
+        </div>
+
+        <section class="flex flex-col-reverse md:flex-row items-center justify-between gap-12 py-16">
+            <div class="md:w-1/2 text-center md:text-left">
+                <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">Your Kitchen's New Best Friend</h1>
+                <p class="mt-4 text-gray-600 max-w-lg mx-auto md:mx-0">
+                    Discover a world of delicious food recipes, view ingredients with a single click, and get all the groceries you need delivered straight to your door.
+                </p>
+                <div class="mt-8 flex justify-center md:justify-start space-x-4">
+                    <a href="finalalldishes.html" class="px-6 py-3 text-white font-semibold rounded-full shadow-lg transition-all duration-200 hover:scale-105 bg-gradient-to-r from-pink-400 to-teal-400 hover:from-pink-500 hover:to-teal-500">
+                     Explore Recipes
+                     </a>
+
+                    <a href="finalgroccery.html" class="px-6 py-3 text-white font-semibold rounded-full shadow-lg transition-all duration-200 hover:scale-105 bg-gradient-to-r from-pink-400 to-teal-400 hover:from-pink-500 hover:to-teal-500">
+                      Order Groceries
+                     </a>
+
+                   </div>
+                <div class="mt-8 flex justify-center md:justify-start space-x-4">
+                    <a href="#" class="social-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.477 2 12c0 4.237 2.636 7.824 6.345 9.25V14.65h-2.14V12h2.14V9.3c0-2.112 1.258-3.284 3.195-3.284 0.915 0 1.942 0.164 1.942 0.164V8.5H13.62c-1.04 0-1.365 0.65-1.365 1.328V12h2.64L14.695 14.65h-1.38V21.25c3.709-1.426 6.345-5.013 6.345-9.25C22 6.477 17.523 2 12 2z"/></svg>
+                    </a>
+                    <a href="#" class="social-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M22.46 6.095c-0.812 0.36-1.688 0.605-2.607 0.713 0.932-0.56 1.648-1.442 1.983-2.502-0.875 0.52-1.84 0.898-2.868 1.104-0.826-0.878-2.004-1.428-3.303-1.428-2.498 0-4.526 2.028-4.526 4.526 0 0.355 0.04 0.702 0.118 1.033-3.763-0.188-7.098-1.99-9.333-4.726-0.39 0.67-0.615 1.45-0.615 2.278 0 1.57 0.798 2.964 2.012 3.778-0.742-0.024-1.432-0.228-2.035-0.563v0.055c0 2.193 1.558 4.02 3.626 4.434-0.38 0.103-0.78 0.158-1.192 0.158-0.292 0-0.575-0.028-0.852-0.082 0.575 1.796 2.246 3.107 4.22 3.144-1.54 1.205-3.483 1.924-5.6 1.924-0.364 0-0.724-0.02-1.077-0.063 1.984 1.272 4.332 2.01 6.848 2.01 8.216 0 12.712-6.814 12.712-12.712 0-0.194-0.004-0.387-0.012-0.58 0.87-0.63 1.626-1.423 2.228-2.32z"/></svg>
+                    </a>
+                    <a href="#" class="social-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12c0 5.52 4.48 10 10 10s10-4.48 10-10C22 6.48 17.52 2 12 2zm3.17 6.47l-1.63 1.63c-0.19 0.19-0.45 0.3-0.72 0.3s-0.53-0.11-0.72-0.3l-1.63-1.63c-0.39-0.39-1.02-0.39-1.41 0-0.39 0.39-0.39 1.02 0 1.41l1.63 1.63c0.19 0.19 0.3 0.45 0.3 0.72s-0.11 0.53-0.3 0.72l-1.63 1.63c-0.39 0.39-0.39 1.02 0 1.41 0.39 0.39 1.02 0.39 1.41 0l1.63-1.63c-0.19-0.19-0.3-0.45-0.3-0.72s0.11-0.53 0.3-0.72l1.63-1.63c0.39-0.39 0.39-1.02 0-1.41-0.39-0.39-1.02-0.39-1.41 0z"/></svg>
+                    </a>
+                </div>
+            </div>
+            <div class="md:w-1/2">
+                <img src="https://i.pinimg.com/1200x/9e/33/3e/9e333eef96a33ca874dd2b6f5853ffbd.jpg" alt="Delicious food recipe" class="w-full h-auto rounded-3xl shadow-xl">
+            </div>
+        </section>
+
+        <section class="py-16">
+            <h2 class="text-center text-3xl font-bold mb-8">Popular Picks</h2>
+            <div class="relative flex items-center">
+                <button id="popular-picks-scroll-left-btn" class="absolute left-0 z-10 p-2 text-white rounded-full shadow-lg transition-all duration-200 hover:scale-110 bg-gradient-to-r from-pink-400 to-teal-400 hover:from-pink-500 hover:to-teal-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+                    </svg>
+                </button>
+
+                <div id="popular-picks-container" class="flex overflow-x-auto space-x-6 py-4 px-2 scrollbar-hide">
+                    <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/1200x/e6/c9/e1/e6c9e1dc630c694b4b7396c6644e4a04.jpg" alt="Popular dish 1" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Jalebi</h3>
+                        </div>
+                    </div>
+                    <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/1200x/fb/ee/5f/fbee5f8b8db2328ccbd4beae039ab5de.jpg" alt="Popular dish 2" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Undhiyu</h3>
+                        </div>
+                    </div>
+                    <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/69/b1/d6/69b1d61a28a154338e2bccd5d03ae054.jpg" alt="Popular dish 3" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Chole Bhature</h3>
+                        </div>
+                    </div>
+                    <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/d2/82/10/d28210e9d55824f43ac97365debaeb63.jpg" alt="Popular dish 4" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Amritsari Kulcha</h3>
+                        </div>
+                    </div>
+                    <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/1200x/b5/65/a2/b565a2fff869177edc0174ac97ecea51.jpg" alt="Popular dish 5" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Paneer Bhurji</h3>
+                        </div>
+                    </div>
+                    <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/1200x/37/c2/cb/37c2cbb6993c95fd90aa6373b288ac2e.jpg" alt="Popular dish 6" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Kheer</h3>
+                        </div>
+                    </div>
+                    <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/6f/0c/80/6f0c807dfdaccddfe48ee9f4e6e9a154.jpg" alt="Popular dish 7" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Onion Paratha</h3>
+                        </div>
+                    </div>
+                    <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/1200x/4f/be/96/4fbe96645f631ba4cb5f7fa97a948d81.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Mysore Masala dosa</h3>
+                        </div>
+                    </div>
+                    <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/13/41/48/13414815c353794be7be4bff14a49a6d.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Medu Vada</h3>
+                        </div>
+                    </div>
+                   <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/1f/bb/66/1fbb66db4c64c7e11d3ab68a9fb3e566.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Tomato Chutney</h3>
+                        </div>
+                    </div>
+                   <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/af/07/0e/af070eb7e6313a1826e1331904027bf0.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Curd Rice</h3>
+                        </div>
+                    </div>
+                   <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/1200x/c1/ca/da/c1cadaf2f99770b82006d76352aec38b.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Avial</h3>
+                        </div>
+                    </div>
+                <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/63/a0/94/63a094616363ba44c4e3c34906e30e8f.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Ghevar</h3>
+                        </div>
+                    </div>
+                <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/13/08/e8/1308e8e80ec0439ece28c18fc3fb9a1e.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Pyaz Kachori</h3>
+                        </div>
+                    </div>
+                <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/1200x/0b/69/3a/0b693affae4c43e605a267f8d173d2bf.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Gravey Momos</h3>
+                        </div>
+                    </div>
+                <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/68/8d/a9/688da993e6497454e2087199bea4d92b.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Bajra Khichadi</h3>
+                        </div>
+                    </div>
+                <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/37/94/f7/3794f7aa71420d49ea2630d87d74deec.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Kesar Phirni</h3>
+                        </div>
+                    </div>
+                <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/1200x/70/0b/f9/700bf97d468287f65ccfa088a6fd79ee.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Rajasthani Pakoda Kadhi</h3>
+                        </div>
+                    </div>
+                <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/58/71/46/587146dd9f0280d119141d8075efa236.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">dry Manchurian</h3>
+                        </div>
+                    </div>
+                <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/0d/12/95/0d1295e919c386792348ecabe45a0130.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Kesar Lassi</h3>
+                        </div>
+                    </div>
+                <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/1200x/18/70/13/18701355b2dce27c4cbb200fdf29be2c.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Aaloo Posto</h3>
+                        </div>
+                    </div>
+                <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/1200x/26/f4/d6/26f4d6ad07a080a1393ca673a5ec4112.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Luchi</h3>
+                        </div>
+                    </div>
+                <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/49/20/0f/49200f9f152e6628929241e1158cb5ba.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Sandesh</h3>
+                        </div>
+                    </div>
+                <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/74/98/ef/7498efea9d7eb2697a9c32d774760ec3.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Roshogolla</h3>
+                        </div>
+                    </div>
+                <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/49/7e/85/497e85945c25b33a0d4d9cd332e2aa92.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Pizza dosa</h3>
+                        </div>
+                    </div>
+                <div class="min-w-[250px] bg-white rounded-3xl shadow-lg border border-gray-200 text-center transform transition-transform hover:scale-105">
+                        <img src="https://i.pinimg.com/736x/6a/09/9c/6a099cad9c59955576a4797d29edc127.jpg" alt="Popular dish 8" class="w-full h-48 object-cover rounded-t-3xl">
+                        <div class="p-4">
+                            <h3 class="text-lg font-semibold mb-2">Aaloo Dum</h3>
+                        </div>
+                    </div>
+
+                
+                </div>
+
+                <button id="popular-picks-scroll-right-btn" class="absolute right-0 z-10 p-2 text-white rounded-full shadow-lg transition-all duration-200 hover:scale-110 bg-gradient-to-r from-pink-400 to-teal-400 hover:from-pink-500 hover:to-teal-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </section>
+
+
+        <section class="py-16">
+            <h2 class="text-center text-3xl font-bold mb-8">Featured Categories</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=Maharashtrian" alt="Maharashtrian cuisine" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">Maharashtrian</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=Gujarati" alt="Gujarati cuisine" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">Gujarati</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=Panjabi" alt="Panjabi cuisine" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">Panjabi</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=Bihari" alt="Bihari cuisine" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">Bihari</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=Desserts" alt="Desserts" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">Desserts</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=Fast+Food" alt="Fast food" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">Fast Food</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=Non-Veg" alt="Non-vegetarian" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">Non-Veg</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=Bengali" alt="Bengali cuisine" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">Bengali</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=South+Indian" alt="South Indian cuisine" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">South Indian</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=Assamese" alt="Assamese cuisine" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">Assamese</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=Hyderabadi" alt="Hyderabadi cuisine" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">Hyderabadi</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=Rajasthani" alt="Rajasthani cuisine" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">Rajasthani</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=Kashmiri" alt="Kashmiri cuisine" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">Kashmiri</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=Goan" alt="Goan cuisine" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">Goan</h3>
+                    </div>
+                </div>
+                <div class="bg-white rounded-3xl shadow-lg border border-gray-200 overflow-hidden text-center transform transition-transform hover:scale-105">
+                    <img src="https://placehold.co/600x400/808080/FFFFFF?text=Street+Food" alt="Indian street food" class="w-full h-48 object-fill">
+                    <div class="p-4">
+                        <h3 class="text-xl font-semibold mb-2">Indian Street Food</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+
+        <section class="py-16">
+            <div class="bg-white rounded-3xl shadow-xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
+                <div class="md:w-1/2 text-center md:text-left">
+                    <h2 class="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+                        Your Kitchen , Our Store
+                    </h2>
+                    <p class="mt-4 text-gray-600 max-w-lg mx-auto md:mx-0">
+                        Find the perfect recipe for tonight's dinner and get all the ingredients delivered to you in no time.
+                    </p>
+                    <a href="finalalldishes.html" class="mt-8 inline-block px-8 py-3 text-white font-semibold rounded-full shadow-lg transition-all duration-200 hover:scale-105 bg-gradient-to-r from-pink-400 to-teal-400 hover:from-pink-500 hover:to-teal-500">
+                        BUY GROCERIES
+                    </a>
+                </div>
+                <div class="min-w-[350px] h-64 p-4 rounded-xl bg-white">
+                    <img src="https://i.pinimg.com/736x/3f/5b/04/3f5b044703fc9a09af3b9dbf42d890c3.jpg" alt="Description of the image" class="w-full h-full object-cover rounded-xl">
+                </div>
+                </div>
+        </section>
+
+        <footer class="py-10 bg-gray-100 rounded-t-3xl shadow-lg flex flex-col md:flex-row items-center justify-between px-8 text-gray-600">
+            <div class="mb-4 md:mb-0">
+                <button id="feedback-btn" class="px-6 py-3 text-white font-semibold rounded-full shadow-lg transition-all duration-200 hover:scale-105 bg-gradient-to-r from-pink-400 to-teal-400 hover:from-pink-500 hover:to-teal-500">
+                    Food Feedback
+                </button>
+            </div>
+            
+            <div class="flex flex-col md:flex-row items-center space-y-4 md:space-y-0 md:space-x-8">
+                <a href="#" id="about-us-link" class="hover:text-pink-600 transition-colors">About Us</a>
+                <a href="#" id="contact-us-link" class="hover:text-pink-600 transition-colors">Contact Us</a>
+                <a href="#" id="our-services-link" class="hover:text-pink-600 transition-colors">Our Services</a>
+            </div>
+        </footer>
+
+    </div>
+
+    <div id="info-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <p id="info-modal-text" class="text-lg mb-4"></p>
+            <button class="mt-4 px-6 py-2 text-white font-semibold rounded-full shadow-lg bg-gradient-to-r from-pink-400 to-teal-400" onclick="document.getElementById('info-modal').style.display='none'">OK</button>
+        </div>
+    </div>
+    
+    <div id="feedback-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3 class="text-xl font-bold mb-4">Your Feedback Matters!</h3>
+            <form id="feedback-form">
+                <div class="mb-4">
+                    <input type="text" id="feedback-name" placeholder="Your Name" class="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-200">
+                </div>
+                <div class="mb-4">
+                    <textarea id="feedback-text" placeholder="Your Feedback" rows="4" class="w-full p-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-pink-200"></textarea>
+                </div>
+                <div class="stars mb-4" id="rating-stars">
+                    </div>
+                <button type="submit" class="w-full px-6 py-3 text-white font-semibold rounded-full shadow-lg transition-all duration-200 hover:scale-105 bg-gradient-to-r from-pink-400 to-teal-400 hover:from-pink-500 hover:to-teal-500">
+                    Submit Feedback
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const hamburgerMenuBtn = document.getElementById('hamburger-menu');
+            const mobileMenuPanel = document.getElementById('mobile-menu-panel');
+            const closeMenuBtn = document.getElementById('close-menu');
+            const desktopDropdown = document.getElementById('desktop-dropdown');
+            const dropdownContainer = document.querySelector('.relative.inline-block.text-left.group');
+
+            // Feedback and Info Modals
+            const feedbackBtn = document.getElementById('feedback-btn');
+            const feedbackModal = document.getElementById('feedback-modal');
+            const feedbackForm = document.getElementById('feedback-form');
+            const infoModal = document.getElementById('info-modal');
+            const infoModalText = document.getElementById('info-modal-text');
+
+            const aboutUsLink = document.getElementById('about-us-link');
+            const contactUsLink = document.getElementById('contact-us-link');
+            const ourServicesLink = document.getElementById('our-services-link');
+            
+            // Function to check if the screen is mobile or desktop
+            const isMobile = () => window.innerWidth < 768;
+
+            // Handle hamburger menu click
+            hamburgerMenuBtn.addEventListener('click', (event) => {
+                // Prevent the click from propagating and closing the dropdown immediately
+                event.stopPropagation();
+                
+                if (isMobile()) {
+                    // Show the full mobile menu on mobile screens
+                    mobileMenuPanel.classList.remove('-translate-x-full');
+                } else {
+                    // Toggle the desktop dropdown on desktop screens
+                    // We need this for click functionality even though hover is also supported
+                    desktopDropdown.classList.toggle('hidden');
+                }
+            });
+
+            // Close mobile menu
+            closeMenuBtn.addEventListener('click', () => {
+                mobileMenuPanel.classList.add('-translate-x-full');
+            });
+
+            // Close the dropdown when clicking anywhere outside of it
+            document.addEventListener('click', (event) => {
+                // Check if the click is outside the dropdown container itself
+                if (desktopDropdown && !dropdownContainer.contains(event.target)) {
+                    desktopDropdown.classList.add('hidden');
+                }
+            });
+
+            // Handle the "Food Feedback" button click to open the feedback modal
+            if (feedbackBtn) {
+                feedbackBtn.addEventListener('click', () => {
+                    console.log('Feedback button clicked. Showing modal...');
+                    feedbackModal.classList.add('is-active');
+                });
+            } else {
+                console.error('Feedback button not found!');
+            }
+
+            // Star Rating System for Feedback Form
+            const ratingStarsContainer = document.getElementById('rating-stars');
+            let currentRating = 0; // To store the selected rating
+
+            // Create 5 star icons
+            if (ratingStarsContainer) {
+                for (let i = 1; i <= 5; i++) {
+                    const star = document.createElement('span');
+                    star.classList.add('star-icon');
+                    star.innerHTML = '&#9733;'; // Unicode for a star
+                    star.dataset.rating = i;
+                    ratingStarsContainer.appendChild(star);
+                }
+
+                // Add click and hover effects for stars
+                ratingStarsContainer.addEventListener('click', (event) => {
+                    const star = event.target.closest('.star-icon');
+                    if (star) {
+                        currentRating = parseInt(star.dataset.rating);
+                        updateStars(currentRating);
+                    }
+                });
+
+                ratingStarsContainer.addEventListener('mouseover', (event) => {
+                    const star = event.target.closest('.star-icon');
+                    if (star) {
+                        const rating = parseInt(star.dataset.rating);
+                        updateStars(rating);
+                    }
+                });
+
+                ratingStarsContainer.addEventListener('mouseout', () => {
+                    updateStars(currentRating);
+                });
+            }
+
+            // Function to update the visual state of the stars
+            const updateStars = (rating) => {
+                if (ratingStarsContainer) {
+                    ratingStarsContainer.querySelectorAll('.star-icon').forEach(star => {
+                        if (parseInt(star.dataset.rating) <= rating) {
+                            star.classList.add('active');
+                        } else {
+                            star.classList.remove('active');
+                        }
+                    });
+                }
+            };
+
+            // Handle feedback form submission
+            if (feedbackForm) {
+                feedbackForm.addEventListener('submit', (event) => {
+                    event.preventDefault(); // Prevent form from submitting normally
+
+                    const name = document.getElementById('feedback-name').value;
+                    const feedback = document.getElementById('feedback-text').value;
+
+                    // Log feedback to the console for demonstration
+                    console.log('Feedback Submitted!');
+                    console.log('Name:', name);
+                    console.log('Feedback:', feedback);
+                    console.log('Rating:', currentRating);
+
+                    // Clear form fields
+                    feedbackForm.reset();
+                    currentRating = 0;
+                    updateStars(currentRating);
+
+                    // Close the modal
+                    feedbackModal.classList.remove('is-active');
+                });
+            }
+            
+            // Logic for About Us and Contact Us links
+            aboutUsLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                showInfoModal(`
+                    <h3 class="text-xl font-bold mb-2">About Us</h3>
+                    <p>Food Fantasy is not just a recipe app; it's a complete culinary companion designed for food enthusiasts, home cooks, and anyone looking for meal inspiration. Our journey began with a simple idea: to make cooking a joyful, effortless, and creative experience for everyone. We meticulously curate a vast collection of recipes from diverse global and regional cuisines, ensuring there's always something new to discover. Beyond just recipes, our platform integrates grocery shopping, making it easier than ever to get the ingredients you need delivered right to your door. We are passionate about fostering a community where food lovers can share their creations, tips, and stories. Join us in this delicious adventure!</p>
+                `);
+            });
+
+            contactUsLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                showInfoModal(`
+                    <h3 class="text-xl font-bold mb-2">Contact Us</h3>
+                    <p>We're here to help! Whether you have a question about a recipe, need assistance with a grocery order, or just want to share your thoughts, we'd love to hear from you. Our dedicated support team is available to ensure your Food Fantasy experience is seamless and enjoyable.</p>
+                    <p class="mt-4"><strong>Email:</strong> support@foodfantasy.com</p>
+                    <p><strong>Phone:</strong> +91-987-654-3210</p>
+                    <p><strong>Address:</strong> Food Fantasy, 456 Culinary Lane, Mumbai, India</p>
+                `);
+            });
+
+            ourServicesLink.addEventListener('click', (e) => {
+                e.preventDefault();
+                showInfoModal(`
+                    <h3 class="text-xl font-bold mb-2">Our Services</h3>
+                    <p>At Food Fantasy, we offer a comprehensive suite of services designed to enhance your cooking and dining experience. Our core services include:</p>
+                    <ul class="list-disc list-inside text-left mx-auto max-w-sm mt-4">
+                        <li><strong>Vast Recipe Library:</strong> Access thousands of recipes spanning from traditional Indian dishes to international cuisines.</li>
+                        <li><strong>Smart Grocery Shopping:</strong> Automatically generate a grocery list from any recipe and order all the ingredients with a single click.</li>
+                        <li><strong>Personalized Recommendations:</strong> Our AI-powered system suggests recipes tailored to your taste, dietary preferences, and cooking skills.</li>
+                        <li><strong>Community Forum:</strong> Connect with a community of fellow foodies to share recipes, cooking tips, and feedback.</li>
+                        <li><strong>Wishlist & Meal Planning:</strong> Save your favorite recipes to a personalized wishlist and plan your meals for the week.</li>
+                    </ul>
+                `);
+            });
+
+            // Function to show a general information modal
+            const showInfoModal = (content) => {
+                infoModalText.innerHTML = content;
+                infoModal.classList.add('is-active');
+            };
+
+            // Close modal functionality for all modals
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('click', (event) => {
+                    // Close the modal if the user clicks on the close button or outside the modal content
+                    if (event.target.classList.contains('close-btn') || event.target === modal) {
+                        modal.classList.remove('is-active');
+                    }
+                });
+            });
+
+            /*
+             * Reusable Shuffling and Scrolling Logic for multiple carousels
+             */
+            
+            // Fisher-Yates shuffle algorithm
+            const shuffleArray = (array) => {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+            };
+            
+            // Function to set up a scrolling and shuffling carousel
+            const setupCarousel = (containerId, leftBtnId, rightBtnId) => {
+                const container = document.getElementById(containerId);
+                const leftBtn = document.getElementById(leftBtnId);
+                const rightBtn = document.getElementById(rightBtnId);
+                const scrollAmount = 300; // Adjust for different scroll distance
+
+                if (!container || !leftBtn || !rightBtn) {
+                    console.error(`Could not find all elements for carousel setup: ${containerId}, ${leftBtnId}, ${rightBtnId}`);
+                    return;
+                }
+
+                // Shuffle the cards on page load
+                const shuffleCards = () => {
+                    const cards = Array.from(container.querySelectorAll('div.min-w-[250px]'));
+                    if (cards.length > 0) {
+                        shuffleArray(cards);
+                        cards.forEach(card => container.appendChild(card));
+                    }
+                };
+
+                // Add event listeners for scrolling
+                leftBtn.addEventListener('click', () => {
+                    container.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
+                });
+                
+                rightBtn.addEventListener('click', () => {
+                    container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+                });
+                
+                // Perform the initial shuffle
+                shuffleCards();
+            };
+            
+            // Setup the Popular Picks carousel
+            setupCarousel('popular-picks-container', 'popular-picks-scroll-left-btn', 'popular-picks-scroll-right-btn');
+        });
+    </script>
+</body>
+</html>

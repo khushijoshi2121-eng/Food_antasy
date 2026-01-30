@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Bill | The Royal Grocer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Custom fonts from your other pages -->
+    <link href="https://fonts.googleapis.com/css2?family=Sacramento&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet" />
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        /* CSS Variables based on your existing theme */
+        :root {
+            --cream: #F8EFE6;
+            --brown: #4A3B31;
+            --dark-brown: #2f1f15;
+            --shadow: rgba(74, 59, 49, 0.1);
+            --pink: #f1d0c3;
+            --mint: #d5ede1;
+            --navbar: #4A3B31;
+            --accent: #c9aa8e;
+            --heart-fill: #dfb8b1;
+            --text: #4A3B31;
+        }
+
+        /* Base styling for a cohesive royal theme */
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, var(--mint), var(--pink));
+            color: var(--brown);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .section-title {
+            font-family: 'Sacramento', cursive;
+            font-size: 3.5rem; /* Large and regal */
+            text-align: center;
+            margin: 50px 0 30px;
+            color: var(--brown);
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            letter-spacing: 2px;
+        }
+        
+        .card-container {
+            background-color: var(--cream);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .confirm-btn {
+            background: linear-gradient(to right, #6EE7B7, #3B82F6);
+            color: white;
+            padding: 12px 24px;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .confirm-btn:hover {
+            background: linear-gradient(to right, #3B82F6, #6EE7B7);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .clear-btn {
+            background-color: #EF4444;
+            color: white;
+            padding: 12px 24px;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .clear-btn:hover {
+            background-color: #DC2626;
+        }
+
+        .message-box {
+            display: none; /* Hidden by default */
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        /* Modal styling */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: var(--cream);
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 0.75rem;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+            border-radius: 0.5rem;
+            border: 1px solid #ccc;
+        }
+
+        .modal-btn {
+            background-color: var(--accent);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.3s;
+        }
+        
+        .modal-btn:hover {
+            background-color: #a88d72;
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center">
+
+    <!-- Header Section -->
+    <header class="w-full bg-[rgba(248,239,230,0.55)] backdrop-blur-md p-6 sticky top-0 z-50 flex items-center justify-between shadow-lg">
+        <!-- Left Corner: Website Name (Updated to Food Fantasy) -->
+        <h1 class="font-sacramento text-4xl font-bold text-brown">Food Fantasy</h1>
+        
+        <!-- Right Corner: Navigation -->
+        <div class="flex items-center space-x-4">
+            <!-- Home Page Link -->
+            <a href="finalgroccery.html" class="text-brown hover:text-accent font-semibold text-lg transition-colors duration-200">
+                <i class="fa-solid fa-store"></i> Shop
+            </a>
+          
+            <a href="finalhome.html" class="text-brown hover:text-accent font-semibold text-lg transition-colors duration-200">
+                <i class="fa-solid fa-house"></i> Home
+            </a>
+            
+        </div>
+    </header>
+
+    <!-- Modal for Name Input -->
+    <div id="name-modal" class="modal">
+        <div class="modal-content">
+            <h3 class="text-2xl font-bold text-brown mb-4">Confirm Your Order</h3>
+            <p class="text-gray-600 mb-4">Please enter your name to confirm the order.</p>
+            <input type="text" id="user-name-input" class="modal-input" placeholder="Your Name" required>
+            <button id="modal-confirm-btn" class="modal-btn">Confirm</button>
+        </div>
+    </div>
+
+    <!-- Main Content Container -->
+    <main class="container mx-auto p-4 md:p-8">
+
+        <!-- Title Section -->
+        <section class="my-8">
+            <h2 class="section-title">Your Order Bill</h2>
+        </section>
+
+        <!-- Bill Details Section -->
+        <section class="w-full max-w-4xl mx-auto card-container p-6 md:p-10 mb-8">
+            <div id="message-container" class="message-box"></div>
+            <div id="bill-items" class="space-y-6">
+                <!-- Bill items will be dynamically generated here -->
+            </div>
+
+            <div id="bill-summary" class="mt-8 pt-6 border-t-2 border-dashed border-accent flex flex-col items-end">
+                <!-- New elements for tax, delivery and total bill -->
+                <div class="text-lg text-brown mb-1">
+                    Subtotal: <span id="subtotal-display" class="text-accent">₹0.00</span>
+                </div>
+                <div class="text-lg text-brown mb-1">
+                    GST (5%): <span id="gst-display" class="text-accent">₹0.00</span>
+                </div>
+                <div class="text-lg text-brown mb-1">
+                    Delivery Charges: <span id="delivery-display" class="text-accent">₹0.00</span>
+                </div>
+                <div class="text-3xl font-bold text-brown mt-4 mb-2">
+                    Total: <span id="total-display" class="text-accent">₹0.00</span>
+                </div>
+                <div class="flex space-x-4 mt-4">
+                    <button id="clear-cart-btn" class="clear-btn">Clear Cart</button>
+                    <button id="confirm-order-btn" class="confirm-btn">Confirm Order</button>
+                </div>
+            </div>
+            
+            <div id="empty-cart-message" class="hidden text-center text-xl text-gray-500 mt-8">
+                Your cart is empty. Please go back to the shop to add items!
+            </div>
+        </section>
+        
+        <!-- Confirmed Bills Section -->
+        <section class="w-full max-w-4xl mx-auto">
+            <h2 class="section-title mt-12 mb-4">Confirmed Bills</h2>
+            <div id="confirmed-bills-container" class="space-y-8">
+                <!-- Confirmed bills will be rendered here -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="w-full bg-cream text-center p-6 mt-auto">
+        <p class="text-brown">&copy; 2024 The Royal Grocer. All rights reserved.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const billItemsContainer = document.getElementById('bill-items');
+            const subtotalDisplay = document.getElementById('subtotal-display');
+            const gstDisplay = document.getElementById('gst-display');
+            const deliveryDisplay = document.getElementById('delivery-display');
+            const totalDisplay = document.getElementById('total-display');
+            const confirmOrderBtn = document.getElementById('confirm-order-btn');
+            const clearCartBtn = document.getElementById('clear-cart-btn');
+            const emptyCartMessage = document.getElementById('empty-cart-message');
+            const messageContainer = document.getElementById('message-container');
+            const nameModal = document.getElementById('name-modal');
+            const userNameInput = document.getElementById('user-name-input');
+            const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+            const confirmedBillsContainer = document.getElementById('confirmed-bills-container');
+
+            let cartItems = JSON.parse(localStorage.getItem('cartItems')) || [];
+            let confirmedBills = JSON.parse(localStorage.getItem('confirmedBills')) || [];
+
+            // Fixed delivery charge and GST rate
+            const DELIVERY_CHARGE = 50.00;
+            const GST_RATE = 0.05;
+
+            // Function to render bill items and calculate the total
+            const renderBill = () => {
+                billItemsContainer.innerHTML = '';
+                if (cartItems.length === 0) {
+                    emptyCartMessage.classList.remove('hidden');
+                    document.getElementById('bill-summary').classList.add('hidden');
+                    return;
+                }
+
+                emptyCartMessage.classList.add('hidden');
+                document.getElementById('bill-summary').classList.remove('hidden');
+
+                let subtotal = 0;
+                
+                cartItems.forEach((item, index) => {
+                    const itemDiv = document.createElement('div');
+                    itemDiv.className = 'flex items-center justify-between p-4 rounded-lg bg-mint';
+                    itemDiv.innerHTML = `
+                        <div class="flex items-center space-x-4 flex-grow">
+                            <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-lg object-cover border-2 border-accent">
+                            <div>
+                                <h4 class="font-semibold text-lg text-brown">${item.name}</h4>
+                                <p class="text-sm text-gray-600">
+                                    ₹${item.price.toFixed(2)} x ${item.quantity} ${item.unit}
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <div class="font-bold text-xl text-brown min-w-[7rem] text-right">
+                                ₹${item.totalPrice.toFixed(2)}
+                            </div>
+                            <button class="remove-item-btn p-2 text-brown hover:text-white hover:bg-red-400 rounded-full transition-colors" data-index="${index}">
+                                <i class="fa-solid fa-minus-circle"></i>
+                            </button>
+                        </div>
+                    `;
+                    billItemsContainer.appendChild(itemDiv);
+                    subtotal += item.totalPrice;
+                });
+                
+                // Calculate GST and Total
+                const gstAmount = subtotal * GST_RATE;
+                const total = subtotal + gstAmount + DELIVERY_CHARGE;
+
+                // Update the displays
+                subtotalDisplay.textContent = `₹${subtotal.toFixed(2)}`;
+                gstDisplay.textContent = `₹${gstAmount.toFixed(2)}`;
+                deliveryDisplay.textContent = `₹${DELIVERY_CHARGE.toFixed(2)}`;
+                totalDisplay.textContent = `₹${total.toFixed(2)}`;
+                
+                // Add event listeners to the new "remove" buttons
+                document.querySelectorAll('.remove-item-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const index = parseInt(e.currentTarget.dataset.index);
+                        removeItem(index);
+                    });
+                });
+            };
+            
+            // Function to handle removing an item or decreasing its quantity
+            const removeItem = (index) => {
+                const item = cartItems[index];
+                if (item.quantity > 1) {
+                    item.quantity--;
+                    item.totalPrice = item.quantity * item.price;
+                    showMessage(`${item.name} quantity updated to ${item.quantity}.`, false);
+                } else {
+                    cartItems.splice(index, 1);
+                    showMessage(`${item.name} removed from bill.`, false);
+                }
+                
+                localStorage.setItem('cartItems', JSON.stringify(cartItems));
+                renderBill();
+            };
+
+            // Function to show messages
+            const showMessage = (message, isError = false) => {
+                messageContainer.textContent = message;
+                messageContainer.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700');
+                if (isError) {
+                    messageContainer.classList.add('bg-red-100', 'text-red-700');
+                } else {
+                    messageContainer.classList.add('bg-green-100', 'text-green-700');
+                }
+                messageContainer.style.display = 'block';
+                setTimeout(() => {
+                    messageContainer.style.display = 'none';
+                }, 5000);
+            };
+
+            // Function to render confirmed bills
+            const renderConfirmedBills = () => {
+                confirmedBillsContainer.innerHTML = '';
+                if (confirmedBills.length === 0) {
+                    confirmedBillsContainer.innerHTML = `<div class="text-center text-lg text-gray-500">No confirmed orders yet.</div>`;
+                    return;
+                }
+
+                confirmedBills.forEach((bill, index) => {
+                    const billDiv = document.createElement('div');
+                    billDiv.className = 'card-container p-6 flex flex-col items-start space-y-4';
+                    
+                    const billHeader = `
+                        <div class="w-full flex justify-between items-center pb-2 border-b border-gray-300">
+                            <div>
+                                <h3 class="font-bold text-xl text-brown">Order #${index + 1}</h3>
+                                <p class="text-sm text-gray-600">Name: ${bill.name}</p>
+                                <p class="text-sm text-gray-600">Location: ${bill.location || 'Not set'}</p>
+                            </div>
+                            <button class="delete-bill-btn p-2 text-brown hover:text-white hover:bg-red-400 rounded-full transition-colors" data-index="${index}">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+
+                    let itemsHtml = '';
+                    bill.items.forEach(item => {
+                        itemsHtml += `
+                            <div class="flex items-center justify-between w-full">
+                                <div class="text-sm text-gray-600 flex-grow">${item.name} x ${item.quantity}</div>
+                                <div class="font-bold text-sm text-brown">₹${item.totalPrice.toFixed(2)}</div>
+                            </div>
+                        `;
+                    });
+
+                    const billSummary = `
+                        <div class="w-full flex flex-col items-end pt-2 border-t-2 border-dashed border-accent">
+                            <div class="text-lg text-brown mb-1">
+                                Subtotal: <span class="text-accent">₹${bill.subtotal.toFixed(2)}</span>
+                            </div>
+                            <div class="text-lg text-brown mb-1">
+                                GST (5%): <span class="text-accent">₹${bill.gst.toFixed(2)}</span>
+                            </div>
+                            <div class="text-lg text-brown mb-1">
+                                Delivery: <span class="text-accent">₹${bill.delivery.toFixed(2)}</span>
+                            </div>
+                            <div class="text-2xl font-bold text-brown mt-2">
+                                Total: <span class="text-accent">₹${bill.total.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    `;
+
+                    billDiv.innerHTML = billHeader + itemsHtml + billSummary;
+                    confirmedBillsContainer.appendChild(billDiv);
+                });
+
+                // Add event listeners to delete buttons on confirmed bills
+                document.querySelectorAll('.delete-bill-btn').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const index = parseInt(e.currentTarget.dataset.index);
+                        deleteConfirmedBill(index);
+                    });
+                });
+            };
+
+            const deleteConfirmedBill = (index) => {
+                confirmedBills.splice(index, 1);
+                localStorage.setItem('confirmedBills', JSON.stringify(confirmedBills));
+                renderConfirmedBills();
+                showMessage("Confirmed bill has been deleted.", true);
+            };
+
+            // Event listener for the confirm order button
+            confirmOrderBtn.addEventListener('click', () => {
+                if (cartItems.length > 0) {
+                    nameModal.style.display = 'flex';
+                    userNameInput.focus();
+                } else {
+                    showMessage("Your cart is empty. Please add items to place an order.", true);
+                }
+            });
+
+            // Event listener for the modal's confirm button
+            modalConfirmBtn.addEventListener('click', () => {
+                const userName = userNameInput.value.trim();
+                const userLocation = localStorage.getItem('userLocation') || 'Not Set';
+                
+                if (userName === "") {
+                    showMessage("Please enter your name to confirm the order.", true);
+                    return;
+                }
+
+                // Get current totals
+                const subtotal = cartItems.reduce((sum, item) => sum + item.totalPrice, 0);
+                const gstAmount = subtotal * GST_RATE;
+                const total = subtotal + gstAmount + DELIVERY_CHARGE;
+
+                // Create a finalized bill object
+                const finalizedBill = {
+                    name: userName,
+                    location: userLocation,
+                    items: cartItems,
+                    subtotal: subtotal,
+                    gst: gstAmount,
+                    delivery: DELIVERY_CHARGE,
+                    total: total,
+                    timestamp: new Date().toISOString()
+                };
+
+                // Add the new bill to the confirmed bills array
+                confirmedBills.push(finalizedBill);
+                localStorage.setItem('confirmedBills', JSON.stringify(confirmedBills));
+                
+                // Clear the current cart
+                localStorage.removeItem('cartItems');
+                cartItems = [];
+                
+                // Re-render both lists
+                renderBill();
+                renderConfirmedBills();
+                
+                nameModal.style.display = 'none';
+                userNameInput.value = '';
+                showMessage("Your order has been successfully confirmed! Thank you for your purchase.", false);
+            });
+
+            // Close modal if user clicks outside
+            window.addEventListener('click', (e) => {
+                if (e.target === nameModal) {
+                    nameModal.style.display = 'none';
+                }
+            });
+
+            // Event listener for the clear cart button
+            clearCartBtn.addEventListener('click', () => {
+                if (cartItems.length > 0) {
+                    localStorage.removeItem('cartItems');
+                    cartItems = [];
+                    renderBill();
+                    showMessage("Your cart has been cleared.", true);
+                } else {
+                    showMessage("Your cart is already empty.", true);
+                }
+            });
+
+            // Initial render of the bill when the page loads
+            renderBill();
+            renderConfirmedBills();
+        });
+    </script>
+</body>
+</html>
